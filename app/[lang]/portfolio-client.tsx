@@ -65,6 +65,7 @@ import {
   SiSupabase,
   SiTailwindcss,
   SiTypescript,
+  SiVercel,
   SiWhatsapp,
 } from "@icons-pack/react-simple-icons"
 
@@ -144,7 +145,7 @@ export default function PortfolioClient({
   secondaryActionTargetId,
   secondaryActionIcon = "book",
   directContactHref,
-  showcaseSlides,
+  showcaseCard,
   projectsCard,
   testimonialCta,
   impactCards,
@@ -168,7 +169,7 @@ export default function PortfolioClient({
   secondaryActionTargetId?: string
   secondaryActionIcon?: "book" | "eye"
   directContactHref?: string
-  showcaseSlides?: ShowcaseCard[]
+  showcaseCard?: ShowcaseCard
   projectsCard?: ProjectsCard
   testimonialCta?: TestimonialCtaCard
   impactCards?: ImpactCard[]
@@ -190,6 +191,10 @@ export default function PortfolioClient({
   useEffect(() => {
     if (!compactHome) return
 
+    if (window.location.hash === "#articles") {
+      setDescriptionView("articles")
+    }
+
     const state = window.history.state
     if (!state?.portfolioDescriptionView) {
       window.history.replaceState({ ...state, portfolioDescriptionView: "summary" }, "", window.location.href)
@@ -197,7 +202,11 @@ export default function PortfolioClient({
 
     const handlePopState = (event: PopStateEvent) => {
       const view = event.state?.portfolioDescriptionView
-      setDescriptionView(view === "tech-stack" || view === "articles" ? view : "summary")
+      if (window.location.hash === "#articles") {
+        setDescriptionView("articles")
+      } else {
+        setDescriptionView(view === "tech-stack" || view === "articles" ? view : "summary")
+      }
     }
 
     window.addEventListener("popstate", handlePopState)
@@ -220,7 +229,9 @@ export default function PortfolioClient({
       }
 
       setDescriptionView("summary")
-      window.history.replaceState({ ...currentState, portfolioDescriptionView: "summary" }, "", window.location.href)
+      const url = new URL(window.location.href)
+      if (url.hash === "#articles") url.hash = ""
+      window.history.replaceState({ ...currentState, portfolioDescriptionView: "summary" }, "", url)
       return
     }
 
@@ -250,7 +261,7 @@ export default function PortfolioClient({
                 {!isCompactArticlesView && <Header isLoaded={isLoaded} dict={dict} lang={lang} headerRole={headerRole} avatarSrc={avatarSrc} topTags={topTags} compact={compactHome} />}
                 <Description isLoaded={isLoaded} dict={dict} lang={lang} topTags={topTags} description={description} activeView={descriptionView} setActiveView={navigateDescriptionView} interactive={compactHome} />
                 {!isCompactArticlesView && <CTAButtons isLoaded={isLoaded} dict={dict} lang={lang} secondaryActionLabel={secondaryActionLabel} secondaryActionTargetId={secondaryActionTargetId} secondaryActionIcon={secondaryActionIcon} directContactHref={directContactHref} onShowArticles={compactHome && !secondaryActionTargetId ? () => navigateDescriptionView("articles") : undefined} />}
-                {showcaseSlides?.length ? <BuildShowcaseCard isLoaded={isLoaded} showcaseSlides={showcaseSlides} lang={lang} /> : null}
+                {showcaseCard ? <BuildShowcaseCard isLoaded={isLoaded} card={showcaseCard} lang={lang} /> : null}
                 {impactCards?.length ? <ImpactHighlights isLoaded={isLoaded} cards={impactCards} lang={lang} /> : null}
                 {!hideTechStack && <CoreTechStack isLoaded={isLoaded} coreStack={activeCoreStack} dict={dict} lang={lang} compactCard={compactTechStackCard} />}
                 {projectsCard ? <ProjectsShowcaseCard isLoaded={isLoaded} projectsCard={projectsCard} lang={lang} uniformGrid /> : null}
@@ -277,7 +288,7 @@ export default function PortfolioClient({
                 <Description isLoaded={isLoaded} dict={dict} lang={lang} topTags={topTags} description={description} activeView={descriptionView} setActiveView={navigateDescriptionView} interactive={compactHome} />
                 {!isCompactArticlesView && <CTAButtons isLoaded={isLoaded} dict={dict} lang={lang} secondaryActionLabel={secondaryActionLabel} secondaryActionTargetId={secondaryActionTargetId} secondaryActionIcon={secondaryActionIcon} directContactHref={directContactHref} onShowArticles={compactHome && !secondaryActionTargetId ? () => navigateDescriptionView("articles") : undefined} />}
                 {!hideExperience && <Experience isLoaded={isLoaded} experiences={dict.experiences} dict={dict} lang={lang} />}
-                {showcaseSlides?.length ? <BuildShowcaseCard isLoaded={isLoaded} showcaseSlides={showcaseSlides} lang={lang} /> : null}
+                {showcaseCard ? <BuildShowcaseCard isLoaded={isLoaded} card={showcaseCard} lang={lang} /> : null}
                 {impactCards?.length ? <ImpactHighlights isLoaded={isLoaded} cards={impactCards} lang={lang} /> : null}
                 {!hideTechStack && <CoreTechStack isLoaded={isLoaded} coreStack={activeCoreStack} dict={dict} lang={lang} compactCard={compactTechStackCard} />}
                 {!hideArticles && <Articles isLoaded={isLoaded} articles={dict.articles} lang={lang} dict={dict} />}
@@ -369,31 +380,42 @@ function Header({
       <div className={cn("flex items-center", !compact && "gap-2.5 sm:gap-3")}>
         <div
           className={cn(
-            "group shrink-0 [perspective:800px] [view-transition-name:none]",
+            "shrink-0 [view-transition-name:none]",
+            !compact && "group [perspective:800px]",
             compact ? "h-14 w-14 sm:h-[72px] sm:w-[72px]" : "h-[72px] w-[72px]"
           )}
         >
-          <div className="avatar-flip-card relative h-full w-full rounded-full transition-transform duration-300 [transform-style:preserve-3d] group-hover:[transform:rotateY(180deg)]">
+          <div
+            className={cn(
+              "relative h-full w-full rounded-full",
+              !compact && "avatar-flip-card transition-transform duration-300 [transform-style:preserve-3d] group-hover:[transform:rotateY(180deg)]"
+            )}
+          >
             <Image
               src={avatarSrc}
               alt={dict.header.name}
               width={80}
               height={80}
-              className="absolute inset-0 h-full w-full rounded-full object-cover [backface-visibility:hidden]"
+              className={cn(
+                "absolute inset-0 h-full w-full rounded-full object-cover",
+                !compact && "[backface-visibility:hidden]"
+              )}
             />
-            <Image
-              src="/anas-logo.png"
-              alt="Anas logo"
-              width={80}
-              height={80}
-              className="absolute inset-0 h-full w-full rounded-full object-cover [backface-visibility:hidden] [transform:rotateY(180deg)]"
-            />
+            {!compact && (
+              <Image
+                src="/anas-logo.png"
+                alt="Anas logo"
+                width={80}
+                height={80}
+                className="absolute inset-0 h-full w-full rounded-full object-cover [backface-visibility:hidden] [transform:rotateY(180deg)]"
+              />
+            )}
           </div>
         </div>
         {!compact && (
           <div className="flex min-w-0 flex-col items-start gap-0">
             <div className="flex min-w-0 flex-wrap items-center gap-1.5">
-              <h1 className={cn(nameTypography, lang === "ar" && "font-thmanyah-serif-text")}>
+              <h1 className={cn(nameTypography, lang === "ar" && "font-thmanyah")}>
                 {dict.header.name}
               </h1>
               <TooltipProvider delayDuration={100}>
@@ -548,9 +570,9 @@ function Description({
         return interactive ? (
           <span
             key={`u-${index}`}
-            className={cn(emphasisClassName, lang === "ar" && underlineMatch[1] === "أنس" && "font-thmanyah-serif-text tracking-tight")}
+            className={cn(emphasisClassName, lang === "ar" && underlineMatch[1] === "أنس" && "font-thmanyah")}
           >
-            {lang === "ar" && underlineMatch[1] === "أنس" ? dict.header.name.split(" ")[0] : underlineMatch[1]}
+            {underlineMatch[1]}
           </span>
         ) : (
           <u key={`u-${index}`}>{underlineMatch[1]}</u>
@@ -1052,6 +1074,7 @@ const techLogoIcons: Record<string, { Icon: SimpleIconComponent; color: "default
   Supabase: { Icon: SiSupabase, color: "default" },
   Tailwind: { Icon: SiTailwindcss, color: "default" },
   TypeScript: { Icon: SiTypescript, color: "default" },
+  Vercel: { Icon: SiVercel, color: "currentColor" },
 }
 
 function TechLogo({ item, size = 14, className }: { item: CoreStackCategory["items"][number]; size?: number; className?: string }) {
@@ -1106,34 +1129,44 @@ function CoreTechStack({
         }`}
         style={{ transitionDelay: "550ms" }}
       >
-        <div className="relative flex min-h-[72px] flex-col justify-center gap-1.5 overflow-hidden rounded-lg bg-muted px-4 py-2">
-          <div className="pointer-events-none absolute inset-y-0 left-0 z-10 w-8 bg-gradient-to-r from-muted to-transparent" />
-          <div className="pointer-events-none absolute inset-y-0 right-0 z-10 w-8 bg-gradient-to-l from-muted to-transparent" />
-          <div className="flex flex-col items-center gap-1.5" dir="ltr">
-            {stackRows.map((row, rowIndex) => (
+        <div className="relative flex min-h-[72px] flex-col justify-center gap-1.5 overflow-hidden rounded-lg bg-muted py-2" dir="ltr">
+          <div className="pointer-events-none absolute inset-y-0 left-0 z-10 w-2 bg-gradient-to-r from-muted to-transparent" />
+          <div className="pointer-events-none absolute inset-y-0 right-0 z-10 w-2 bg-gradient-to-l from-muted to-transparent" />
+          {stackRows.map((row, rowIndex) => {
+            const isFirstRow = rowIndex === 0
+
+            return (
               <div
                 key={`tech-stack-row-${rowIndex}`}
-                className="mx-auto flex w-max items-center gap-1.5"
+                className={cn(
+                  "overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden",
+                  isFirstRow ? "px-2" : "px-4",
+                )}
               >
-                {row.map((it) => (
-                  <a
-                    key={`${rowIndex}-${it.name}-${it.url}`}
-                    href={it.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex h-7 shrink-0 items-center gap-1.5 rounded-full bg-background/75 py-0.5 pe-2 ps-0.5 text-[11px] font-medium leading-none text-foreground transition duration-200 hover:bg-background hover:text-foreground"
-                    title={it.name}
-                    aria-label={it.name}
-                  >
-                    <span className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-border/50 bg-muted">
-                      <TechLogo item={it} size={14} className="h-3.5 w-3.5" />
-                    </span>
-                    <span>{it.name}</span>
-                  </a>
-                ))}
+                <div className={cn("mx-auto flex w-max items-center", isFirstRow ? "min-w-full justify-between gap-1" : "gap-1.5")}>
+                  {row.map((it) => (
+                    <a
+                      key={`${it.name}-${it.url}`}
+                      href={it.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className={cn(
+                        "inline-flex h-7 shrink-0 items-center rounded-full bg-background/75 py-0.5 ps-0.5 text-[11px] font-medium leading-none text-foreground transition duration-200 hover:bg-background hover:text-foreground",
+                        isFirstRow ? "gap-1 pe-1" : "gap-1.5 pe-2",
+                      )}
+                      title={it.name}
+                      aria-label={it.name}
+                    >
+                      <span className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-border/50 bg-muted">
+                        <TechLogo item={it} size={14} className="h-3.5 w-3.5" />
+                      </span>
+                      <span>{it.name}</span>
+                    </a>
+                  ))}
+                </div>
               </div>
-            ))}
-          </div>
+            )
+          })}
         </div>
       </section>
     )
@@ -1228,7 +1261,7 @@ function ImpactHighlights({
               >
                 {card.metric}
               </span>
-              <h2 className={cn("text-sm font-semibold leading-snug text-foreground sm:text-[15px]", lang === "ar" && "font-thmanyah-serif-text")}>
+              <h2 className={cn("text-sm font-semibold leading-snug text-foreground sm:text-[15px]", lang === "ar" && "font-thmanyah")}>
                 {card.title}
               </h2>
             </div>
@@ -1241,27 +1274,13 @@ function ImpactHighlights({
 
 function BuildShowcaseCard({
   isLoaded,
-  showcaseSlides,
+  card,
   lang,
 }: {
   isLoaded: boolean
-  showcaseSlides: ShowcaseCard[]
+  card: ShowcaseCard
   lang: Locale
 }) {
-  const [activeIndex, setActiveIndex] = useState(0)
-  const [isManualPause, setIsManualPause] = useState(false)
-
-  useEffect(() => {
-    const timeoutId = window.setTimeout(() => {
-      setActiveIndex((current) => (current + 1) % showcaseSlides.length)
-      setIsManualPause(false)
-    }, isManualPause ? 4000 : 7000)
-
-    return () => window.clearTimeout(timeoutId)
-  }, [activeIndex, isManualPause, showcaseSlides.length])
-
-  const activeSlide = showcaseSlides[activeIndex]
-
   return (
     <section
       className={`transition-all duration-500 ease-out ${
@@ -1276,20 +1295,17 @@ function BuildShowcaseCard({
               variant="secondary"
               className="mb-4 w-fit rounded-full border-0 bg-background/80 px-2.5 py-1 text-[11px] font-medium text-foreground shadow-none"
             >
-              {activeSlide.tag}
+              {card.tag}
             </Badge>
-            <div
-              key={`content-${activeIndex}`}
-              className="max-w-xl space-y-3 animate-in fade-in-0 slide-in-from-bottom-1 duration-500"
-            >
-              <h3 className={cn("text-lg font-semibold tracking-tight text-foreground sm:text-2xl", lang === "ar" && "font-thmanyah-serif-text")}>
-                {activeSlide.title}
+            <div className="max-w-xl space-y-3">
+              <h3 className={cn("text-lg font-semibold tracking-tight text-foreground sm:text-2xl", lang === "ar" && "font-thmanyah")}>
+                {card.title}
               </h3>
-              <p className="text-sm leading-relaxed text-foreground">{activeSlide.description}</p>
+              <p className="text-sm leading-relaxed text-foreground">{card.description}</p>
             </div>
             <div className="flex-1" />
             <div className="mt-6 flex flex-wrap gap-2">
-              {activeSlide.badges.map((badge) => (
+              {card.badges.map((badge) => (
                 <span
                   key={badge}
                   className="cursor-default rounded-md bg-background px-2 py-0.5 text-xs text-foreground transition-all duration-200 hover:scale-105 hover:bg-background/80"
@@ -1300,42 +1316,13 @@ function BuildShowcaseCard({
             </div>
           </div>
           <div className="relative aspect-square overflow-hidden border-t border-background/60 md:border-s md:border-t-0">
-            {showcaseSlides.map((slide, index) => (
-              <div
-                key={`${slide.imageSrc}-${index}`}
-                className={cn(
-                  "absolute inset-0 transition-all duration-700 ease-out",
-                  index === activeIndex ? "translate-x-0 opacity-100" : "pointer-events-none translate-x-2 opacity-0",
-                )}
-              >
-                <Image
-                  src={slide.imageSrc}
-                  alt={slide.imageAlt}
-                  fill
-                  className="object-cover object-center"
-                  sizes="(min-width: 768px) 35vw, 100vw"
-                />
-              </div>
-            ))}
-            <div className="absolute inset-x-0 bottom-0 flex justify-center bg-gradient-to-t from-black/35 via-black/10 to-transparent p-4">
-              <div className="flex items-center gap-1.5">
-              {showcaseSlides.map((slide, index) => (
-                <button
-                  key={`${slide.title}-${index}`}
-                  type="button"
-                  onClick={() => {
-                    setActiveIndex(index)
-                    setIsManualPause(true)
-                  }}
-                  aria-label={`Show slide ${index + 1}`}
-                  className={cn(
-                    "h-2 rounded-full bg-white/55 transition-all duration-300 hover:bg-white",
-                    index === activeIndex ? "w-8" : "w-2.5",
-                  )}
-                />
-              ))}
-              </div>
-            </div>
+            <Image
+              src={card.imageSrc}
+              alt={card.imageAlt}
+              fill
+              className="object-cover object-center"
+              sizes="(min-width: 768px) 35vw, 100vw"
+            />
           </div>
         </div>
       </div>
@@ -1512,7 +1499,7 @@ function TestimonialCtaSection({
               >
                 {testimonialCta.quoteTag}
               </Badge>
-              <p className={cn("mt-4 max-w-2xl text-xl font-normal leading-relaxed text-white sm:text-2xl", lang === "ar" && "font-thmanyah-serif-text")}>
+              <p className={cn("mt-4 max-w-2xl text-xl font-normal leading-relaxed text-white sm:text-2xl", lang === "ar" && "font-thmanyah")}>
                 “{testimonialCta.quote}”
               </p>
               <div className="mt-8 flex items-center justify-center gap-3 sm:mt-10">
@@ -1536,7 +1523,7 @@ function TestimonialCtaSection({
 
         <div className="flex min-h-[220px] w-full flex-col items-center justify-center overflow-hidden rounded-lg bg-muted p-7 text-center sm:min-h-[260px] sm:p-10">
           <div className="relative z-10 flex flex-col items-center gap-4">
-            <h3 className={cn("text-xl font-normal leading-relaxed tracking-tight text-foreground sm:text-2xl", lang === "ar" && "font-thmanyah-serif-text")}>
+            <h3 className={cn("text-xl font-normal leading-relaxed tracking-tight text-foreground sm:text-2xl", lang === "ar" && "font-thmanyah")}>
               {testimonialCta.ctaTitle}
             </h3>
             <div className="flex flex-row flex-wrap justify-center gap-3">
@@ -1711,7 +1698,7 @@ function Articles({
       style={{ transitionDelay: "750ms" }}
     >
       {!hideTitle && (
-        <h2 className={cn("text-xl font-semibold tracking-tight text-foreground sm:text-2xl", lang === "ar" && "font-thmanyah-serif-text")}>
+        <h2 className={cn("text-xl font-semibold tracking-tight text-foreground sm:text-2xl", lang === "ar" && "font-thmanyah")}>
           {dict.sections.articles}
         </h2>
       )}

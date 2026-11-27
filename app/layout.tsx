@@ -51,10 +51,6 @@ export default function RootLayout({
     <html lang="en" suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: ammanThemeScript }} />
-        <link rel="icon" href="/Anas%20Hamad.png" sizes="any" />
-        <link rel="icon" href="/Anas%20Hamad.png" type="image/png" />
-        <link rel="shortcut icon" href="/Anas%20Hamad.png" />
-        <link rel="apple-touch-icon" href="/Anas%20Hamad.png" />
       </head>
       <body>{children}</body>
     </html>

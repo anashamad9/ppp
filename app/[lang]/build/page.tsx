@@ -116,6 +116,7 @@ export default async function BuildPage({ params }: { params: Promise<{ lang: st
         { name: "GitLab", logo: "https://cdn.simpleicons.org/gitlab", url: "https://gitlab.com/" },
         { name: "Flask", logo: "https://cdn.simpleicons.org/flask", url: "https://flask.palletsprojects.com/" },
         { name: "React", logo: "https://cdn.simpleicons.org/react", url: "https://react.dev/" },
+        { name: "Vercel", logo: "https://cdn.simpleicons.org/vercel", url: "https://vercel.com/" },
         { name: "PyTorch", logo: "https://cdn.simpleicons.org/pytorch", url: "https://pytorch.org/" },
         { name: "Hugging Face", logo: "https://cdn.simpleicons.org/huggingface", url: "https://huggingface.co/" },
         { name: "Tailwind", logo: "https://cdn.simpleicons.org/tailwindcss", url: "https://tailwindcss.com/" },
@@ -128,108 +129,24 @@ export default async function BuildPage({ params }: { params: Promise<{ lang: st
       ],
     },
   ]
-  const showcaseSlides =
+  const showcaseCard =
     lang === "ar"
-      ? [
-          {
-            tag: "كل ما يحتاجه المنتج",
-            title: "من الفكرة الأولى إلى الذكاء الذي يقف خلفها.",
-            description: "لا أتعامل مع التصميم والتطوير والذكاء الاصطناعي كخدمات منفصلة تُجمع في نهاية المشروع. أبني المنتج كتجربة واحدة متكاملة: من فهم المشكلة وتصميم طريقة استخدامها، إلى تطوير بنيته وبناء الأنظمة الذكية التي تمنحه قدراته الحقيقية.",
-            badges: ["استراتيجية المنتج", "تصميم تجربة المستخدم", "التطوير", "أنظمة الذكاء الاصطناعي"],
-            imageSrc: "/first-card/5th image.webp",
-            imageAlt: "معاينة لتجربة منتج رقمية متكاملة",
-          },
-          {
-            tag: "التفكير في المنتج",
-            title: "نبدأ بما يجب أن يحققه المنتج، لا بما يمكن للتقنية أن تفعله.",
-            description: "أفهم المشكلة، والمستخدم، وسياق العمل، ثم أحدد المزايا والمسارات التي تستحق أن تُبنى. لأن أفضل المنتجات لا تبدأ بقائمة طويلة من الخصائص، بل برؤية واضحة لما يجب أن يصبح أبسط أو أسرع أو أكثر فائدة.",
-            badges: ["تحديد المشكلة", "احتياجات المستخدم", "نطاق المزايا", "خارطة طريق المنتج"],
-            imageSrc: "/first-card/second image.jpg",
-            imageAlt: "معاينة توضح التفكير في المنتج وتخطيط التجربة",
-          },
-          {
-            tag: "تصميم التجربة والواجهات",
-            title: "تجربة واضحة، حتى عندما تكون التقنية خلفها معقدة.",
-            description: "أصمم تدفقات وواجهات تجعل استخدام المنتج طبيعياً ومفهوماً، سواء كان موقعاً، تطبيقاً، لوحة تحكم، أو منتجاً يعتمد على المحادثة والذكاء الاصطناعي. التحدي ليس فقط أن تعمل التقنية، بل أن يعرف المستخدم كيف يستفيد منها دون أن يشعر بتعقيدها.",
-            badges: ["مسارات تجربة المستخدم", "تصميم الواجهات", "لوحات التحكم", "تجربة المحادثة"],
-            imageSrc: "/projects/project%202/com1.png",
-            imageAlt: "معاينة لتصميم التجربة والواجهات",
-          },
-          {
-            tag: "تطوير المنتجات الرقمية",
-            title: "منتج حقيقي، لا مجرد نموذج تجريبي.",
-            description: "أحوّل الفكرة والتصميم إلى مواقع، تطبيقات، ومنصات متكاملة: سريعة، موثوقة، وقابلة للتوسع. مع اهتمام بالبنية، والأداء، والتكاملات، والتفاصيل التي تجعل المنتج جاهزاً للاستخدام الفعلي والنمو.",
-            badges: ["تطبيقات الويب", "المنصات", "التكاملات", "بنية قابلة للتوسع"],
-            imageSrc: "/projects/Project%201/Atmet%201.png",
-            imageAlt: "معاينة لتطوير منتج رقمي قابل للتوسع",
-          },
-          {
-            tag: "هندسة منتجات الذكاء الاصطناعي",
-            title: "لا أضيف الذكاء الاصطناعي إلى المنتج، بل أصمم كيف يصبح جزءاً منه.",
-            description: "أبني منتجات وتجارب تعتمد على النماذج اللغوية الكبيرة مثل المساعدين الذكيين، ومنتجات المحادثة، وأنظمة البحث والاسترجاع، والأدوات التي تفهم المحتوى وتولده أو تحلله. ويشمل عملي اختيار النموذج المناسب، وتصميم المحادثة، وبناء السياق والذاكرة، وربط النموذج ببيانات المنتج وأدواته، ثم تحسين دقة المخرجات وسرعتها وتكلفتها.",
-            badges: ["النماذج اللغوية", "الاسترجاع المعزز", "الذاكرة", "تكامل النماذج"],
-            imageSrc: "/first-card/4th image.avif",
-            imageAlt: "معاينة لهندسة منتجات الذكاء الاصطناعي",
-          },
-          {
-            tag: "وكلاء الذكاء الاصطناعي والأتمتة",
-            title: "أنظمة لا تكتفي بالإجابة، بل تنفذ العمل.",
-            description: "أصمم وكلاء ذكاء اصطناعي يستطيعون استخدام الأدوات، واتخاذ خطوات متعددة، والتعامل مع البيانات والأنظمة المختلفة لإنجاز مهام حقيقية. سواء كان الهدف أتمتة العمليات الداخلية، معالجة الطلبات، تحليل البيانات، خدمة العملاء، أو ربط عدة أنظمة في مسار عمل واحد، أبني الأتمتة بحيث تكون مفهومة، قابلة للمراقبة، وموثوقة في الاستخدام اليومي.",
-            badges: ["وكلاء الذكاء الاصطناعي", "الأتمتة", "استخدام الأدوات", "أنظمة سير العمل"],
-            imageSrc: "/first-card/second image.jpg",
-            imageAlt: "معاينة لوكلاء الذكاء الاصطناعي وأنظمة الأتمتة",
-          },
-        ]
-      : [
-          {
-            tag: "Everything a product needs",
-            title: "From the first idea to the intelligence behind it.",
-            description: "I do not treat design, development, and AI as separate services that get assembled at the end of a project. I build the product as one complete experience: from understanding the problem and designing how it should be used, to developing its structure and building the intelligent systems that give it real capabilities.",
-            badges: ["Product Strategy", "UX Design", "Development", "AI Systems"],
-            imageSrc: "/first-card/5th image.webp",
-            imageAlt: "Integrated digital product experience preview",
-          },
-          {
-            tag: "Product thinking",
-            title: "We start with what the product needs to achieve, not what the technology can do.",
-            description: "I understand the problem, the user, and the business context, then define the features and paths that are actually worth building. The best products do not start with a long list of capabilities. They start with a clear view of what should become simpler, faster, or more useful.",
-            badges: ["Problem Framing", "User Needs", "Feature Scope", "Product Roadmap"],
-            imageSrc: "/first-card/second image.jpg",
-            imageAlt: "Product thinking and experience planning preview",
-          },
-          {
-            tag: "UX and interface design",
-            title: "A clear experience, even when the technology behind it is complex.",
-            description: "I design flows and interfaces that make the product feel natural and understandable, whether it is a website, an application, a dashboard, or a product built around conversation and AI. The challenge is not only making the technology work, but making sure users know how to benefit from it without feeling its complexity.",
-            badges: ["UX Flows", "Interface Design", "Dashboards", "Conversation UX"],
-            imageSrc: "/projects/project%202/com1.png",
-            imageAlt: "UX and interface design preview",
-          },
-          {
-            tag: "Digital product development",
-            title: "A real product, not just a prototype.",
-            description: "I turn ideas and designs into websites, applications, and complete platforms that are fast, reliable, and scalable. I care about architecture, performance, integrations, and the details that make a product ready for real use and long-term growth.",
-            badges: ["Web Apps", "Platforms", "Integrations", "Scalable Architecture"],
-            imageSrc: "/projects/Project%201/Atmet%201.png",
-            imageAlt: "Scalable digital product development preview",
-          },
-          {
-            tag: "AI Products Engineering",
-            title: "I do not add AI to a product. I design how it becomes part of it.",
-            description: "I build products and experiences powered by large language models, including intelligent assistants, conversational products, retrieval and search systems, and tools that understand, generate, or analyze content. My work includes choosing the right model, designing the conversation, building context and memory, connecting the model to product data and tools, then improving output accuracy, speed, and cost.",
-            badges: ["LLMs", "RAG", "Memory", "Model Integration"],
-            imageSrc: "/first-card/4th image.avif",
-            imageAlt: "AI product engineering preview",
-          },
-          {
-            tag: "AI agents and automation",
-            title: "Systems that do not just answer, but execute the work.",
-            description: "I design AI agents that can use tools, take multiple steps, and work with data and different systems to complete real tasks. Whether the goal is automating internal operations, processing requests, analyzing data, supporting customers, or connecting several systems into one workflow, I build automation that is understandable, observable, and reliable in daily use.",
-            badges: ["AI Agents", "Automation", "Tool Use", "Workflow Systems"],
-            imageSrc: "/first-card/second image.jpg",
-            imageAlt: "AI agents and automation systems preview",
-          },
-        ]
+      ? {
+          tag: "تصميم وتطوير المنتجات",
+          title: "منتجات رقمية يسهل استخدامها وتطويرها",
+          description: "أحدّد معك ما يحتاج إليه المشروع، ثم أصمّم وأطوّر ما يناسبه، سواء كان موقعًا لعملائك أو تطبيقًا أو أداة لفريقك. وأستخدم الأتمتة والذكاء الاصطناعي حين يختصران خطوات العمل.",
+          badges: ["استراتيجية المنتج", "تصميم تجربة المستخدم", "التطوير", "الإطلاق"],
+          imageSrc: "/first-card/5th image.webp",
+          imageAlt: "شاشة تعرض موقعًا إلى جانب محرّر الشفرة البرمجية",
+        }
+      : {
+          tag: "Product design and development",
+          title: "Digital products that are easy to use and build on",
+          description: "I work with you to define what the project needs, then design and build it, whether it’s a website for your customers, an app, or a tool for your team. I use automation and AI where they reduce manual work.",
+          badges: ["Product Strategy", "UX Design", "Development", "Launch"],
+          imageSrc: "/first-card/5th image.webp",
+          imageAlt: "Monitor displaying a website beside a code editor",
+        }
   const description =
     lang === "ar"
       ? [
@@ -511,17 +428,18 @@ export default async function BuildPage({ params }: { params: Promise<{ lang: st
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(personJsonLd) }} />
       <PortfolioClient
-        dict={dict}
+        dict={{ ...dict, articles: [] }}
         lang={lang}
         headerRole={role}
         avatarSrc="/Anas%20Hamad.png"
         hideExperience
+        hideArticles
         topTags={topTags}
         description={description}
         secondaryActionLabel={lang === "ar" ? "الأعمال" : "Portfolio"}
         secondaryActionTargetId="#projects"
         secondaryActionIcon="eye"
-        showcaseSlides={showcaseSlides}
+        showcaseCard={showcaseCard}
         impactCards={impactCards}
         techStack={buildTechStack}
         compactTechStackCard

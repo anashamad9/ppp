@@ -3,29 +3,11 @@
 @tailwind utilities;
 
 @font-face {
-  font-family: "Thmanyah Serif Text";
-  src: url("/Thmanyah-Font-Family-2/thmanyah%20typeface/thmanyahseriftext/woff2/thmanyahseriftext-Regular.woff2%206.05.46%E2%80%AFPM")
-    format("woff2");
-  font-style: normal;
-  font-weight: 400;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: "Thmanyah Serif Text";
-  src: url("/Thmanyah-Font-Family-2/thmanyah%20typeface/thmanyahseriftext/woff2/thmanyahseriftext-Medium.woff2%206.05.41%E2%80%AFPM")
+  font-family: "Thmanyah Sans";
+  src: url("/Thmanyah-Font-Family-2/thmanyah%20typeface/thmanyahsans/woff2/thmanyahsans-Medium.woff2")
     format("woff2");
   font-style: normal;
   font-weight: 500;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: "Thmanyah Serif Text";
-  src: url("/Thmanyah-Font-Family-2/thmanyah%20typeface/thmanyahseriftext/woff2/thmanyahseriftext-Bold.woff2%206.05.35%E2%80%AFPM%206.05.35%E2%80%AFPM")
-    format("woff2");
-  font-style: normal;
-  font-weight: 700;
   font-display: swap;
 }
 
@@ -130,23 +112,6 @@
   text-align: right;
 }
 
-.font-thmanyah-serif-text {
-  font-family: "Thmanyah Serif Text", serif !important;
-  font-weight: 500 !important;
-}
-
-[dir="rtl"] .font-thmanyah-serif-text {
-  font-family: "Thmanyah Serif Text", serif !important;
-}
-
-/* Keep the local Thmanyah face from being overridden by the broad Arabic
-   fallback selector below. */
-body [dir="rtl"] .font-thmanyah-serif-text,
-body [dir="rtl"] .font-thmanyah-serif-text * {
-  font-family: "Thmanyah Serif Text", serif !important;
-  font-weight: 500 !important;
-}
-
 html[data-theme-switching="true"] .avatar-flip-card {
   transform: rotateY(0deg) !important;
   transition: none !important;
@@ -199,6 +164,14 @@ html[data-theme-switching="true"] .avatar-flip-card > img:last-child {
 
 [dir="rtl"] .font-bold {
   font-weight: 700;
+}
+
+.font-thmanyah,
+[dir="rtl"] .font-thmanyah {
+  font-family: "Thmanyah Sans", "IBM Plex Sans Arabic", sans-serif !important;
+  font-weight: 500;
+  font-feature-settings: "swsh" 1;
+  letter-spacing: 0;
 }
 
 /* Fallback for when Google Fonts fail to load */

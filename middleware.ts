@@ -22,20 +22,28 @@ function getLocale(request: NextRequest): string {
 export function middleware(request: NextRequest) {
   const hostname = request.headers.get("host")?.split(":")[0] ?? request.nextUrl.hostname
   const pathname = request.nextUrl.pathname
+  const isBuildHost = hostname === "build.anashamad.com"
+  const [firstSegment, secondSegment] = pathname.split("/").filter(Boolean)
+  const requestedLocale = i18n.locales.find((locale) => firstSegment === locale)
+  const section = requestedLocale ? secondSegment : firstSegment
+  const buildDefaultLocale = "ar"
 
-  if (isStaticAsset(pathname)) {
-    return NextResponse.next()
+  // Keep articles and their legacy portfolio listings on the personal site.
+  const isArticleSource = pathname.endsWith(".md")
+  const needsLocale = !isArticleSource && (section === "articles" || section === "resume")
+  if (isBuildHost && (needsLocale || isArticleSource || pathname === "/old-homepage")) {
+    const destination = new URL("https://anashamad.com")
+    destination.pathname = needsLocale && !requestedLocale ? `/${buildDefaultLocale}${pathname}` : pathname
+    destination.search = request.nextUrl.search
+    return NextResponse.redirect(destination, 308)
   }
 
-  if (pathname === "/old-homepage") {
+  if (isStaticAsset(pathname) || pathname === "/old-homepage") {
     return NextResponse.next()
   }
 
   // Subdomain: build.anashamad.com → rewrite to the build page.
-  if (hostname === "build.anashamad.com") {
-    const pathSegments = pathname.split("/").filter(Boolean)
-    const requestedLocale = i18n.locales.find((locale) => pathSegments[0] === locale)
-
+  if (isBuildHost) {
     if (requestedLocale) {
       if (pathname === `/${requestedLocale}` || pathname === `/${requestedLocale}/`) {
         return NextResponse.rewrite(new URL(`/${requestedLocale}/build`, request.url))
@@ -44,13 +52,11 @@ export function middleware(request: NextRequest) {
       return NextResponse.next()
     }
 
-    const locale = "ar"
-
     if (pathname === "/") {
-      return NextResponse.rewrite(new URL(`/${locale}/build`, request.url))
+      return NextResponse.rewrite(new URL(`/${buildDefaultLocale}/build`, request.url))
     }
 
-    return NextResponse.rewrite(new URL(`/${locale}${pathname}`, request.url))
+    return NextResponse.rewrite(new URL(`/${buildDefaultLocale}${pathname}`, request.url))
   }
 
   // If it's the root path, redirect to /en
