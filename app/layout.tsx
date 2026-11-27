@@ -13,9 +13,8 @@ export const metadata: Metadata = {
     follow: true,
   },
   icons: {
-    icon: "/Anas%20Hamad.png",
-    shortcut: "/Anas%20Hamad.png",
-    apple: "/Anas%20Hamad.png",
+    icon: "/images/home-favicon.png",
+    apple: "/images/home-favicon.png",
   },
 }
 

@@ -69,11 +69,6 @@ export async function generateMetadata({ params }: { params: Promise<{ lang: str
       index: true,
       follow: true,
     },
-    icons: {
-      icon: "/Anas%20Hamad.png",
-      shortcut: "/Anas%20Hamad.png",
-      apple: "/Anas%20Hamad.png",
-    },
   }
 }
 

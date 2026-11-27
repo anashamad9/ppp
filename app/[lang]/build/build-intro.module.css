@@ -1,0 +1,64 @@
+.intro {
+  --intro-duration: 1s;
+  --reveal-direction: to right;
+  --reveal-start: right;
+  --reveal-end: left;
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  padding-inline: 1rem;
+  background: hsl(var(--background));
+  color: hsl(var(--foreground));
+  pointer-events: none;
+  animation: fade-intro var(--intro-duration) ease-in-out both;
+}
+
+.intro[dir="rtl"] {
+  --reveal-direction: to left;
+  --reveal-start: left;
+  --reveal-end: right;
+}
+
+.intro span {
+  padding: 0.12em 0.16em;
+  font-size: clamp(1.75rem, 5vw, 3rem);
+  font-weight: 600;
+  line-height: 1.25;
+  white-space: nowrap;
+  /* Overscan the text so the soft edge can clear both sides completely. */
+  mask-image: linear-gradient(var(--reveal-direction), #000 48%, transparent 52%);
+  mask-size: 220% 100%;
+  mask-repeat: no-repeat;
+  animation: reveal-name var(--intro-duration) ease-in-out both;
+}
+
+@keyframes fade-intro {
+  0%, 75% {
+    opacity: 1;
+    visibility: visible;
+  }
+
+  100% {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+
+@keyframes reveal-name {
+  0% {
+    mask-position: var(--reveal-start) center;
+  }
+
+  65%, 100% {
+    mask-position: var(--reveal-end) center;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .intro {
+    display: none;
+  }
+}

@@ -8,7 +8,7 @@ import { ArrowUpRight, Check, ChevronDown } from "lucide-react"
 import { useTheme } from "@/components/theme-provider"
 
 import type { Locale } from "@/i18n-config"
-import { PERSON_NAME_AR, PERSON_NAME_EN, SITE_EMAIL } from "@/lib/site"
+import { BUILD_PERSON_NAME_AR, PERSON_NAME_AR, PERSON_NAME_EN, SITE_EMAIL } from "@/lib/site"
 import { cn } from "@/lib/utils"
 import { ThemeToggleButton, useThemeTransition } from "@/components/ui/shadcn-io/theme-toggle-button"
 import { CopyButton } from "@/components/ui/copy-button"
@@ -109,12 +109,13 @@ export function TopControls({ lang, embedded = false }: TopControlsProps) {
     >
       <Link
         href={isBuildHost ? `/${lang}` : `/${lang}/build`}
+        aria-label={isRTL ? PERSON_NAME_AR : PERSON_NAME_EN}
         tabIndex={isScrolled ? 0 : -1}
         className="flex h-7 min-w-0 items-center gap-1.5 rounded-full px-1.5 text-foreground transition-colors hover:bg-muted"
       >
         <Image src="/Anas%20Hamad.png" alt="" width={24} height={24} className="size-6 shrink-0 rounded-full object-cover" />
         <span className={cn("max-w-[32vw] truncate whitespace-nowrap text-[11px] font-semibold tracking-tight sm:max-w-none", isRTL && "font-thmanyah")}>
-          {isRTL ? PERSON_NAME_AR : PERSON_NAME_EN}
+          {isRTL ? BUILD_PERSON_NAME_AR : PERSON_NAME_EN}
         </span>
       </Link>
       <span className="mx-0.5 h-5 w-px shrink-0 bg-border" aria-hidden="true" />

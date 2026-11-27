@@ -2,6 +2,7 @@ import type { Metadata } from "next"
 import type { Locale } from "@/i18n-config"
 import { getDictionary } from "@/lib/dictionaries"
 import {
+  BUILD_PERSON_NAME_AR,
   PERSON_NAME_AR,
   PERSON_NAME_AR_STYLED,
   PERSON_NAME_EN,
@@ -9,6 +10,7 @@ import {
 } from "@/lib/site"
 import { getRequestSiteUrl } from "@/lib/site-url.server"
 import PortfolioClient from "../portfolio-client"
+import styles from "./build-intro.module.css"
 
 export async function generateMetadata({ params }: { params: Promise<{ lang: string }> }): Promise<Metadata> {
   const { lang: langParam } = await params
@@ -21,7 +23,6 @@ export async function generateMetadata({ params }: { params: Promise<{ lang: str
     : "Anas Hamad is an AI and Product Engineer helping startups, freelancers, and businesses build websites, apps, SaaS platforms, dashboards, and custom systems."
   const canonical = `/${lang}/build`
   const image = isArabic ? "/Arabic%20Anas%20Hamad.png" : "/English%20Anas%20Hamad.png"
-  const avatarImage = "/Anas%20Hamad.png"
 
   return {
     title,
@@ -64,9 +65,8 @@ export async function generateMetadata({ params }: { params: Promise<{ lang: str
       images: [image],
     },
     icons: {
-      icon: avatarImage,
-      shortcut: avatarImage,
-      apple: avatarImage,
+      icon: "/images/build-favicon.png",
+      apple: "/images/build-favicon.png",
     },
   }
 }
@@ -76,6 +76,7 @@ export default async function BuildPage({ params }: { params: Promise<{ lang: st
   const lang = langParam as Locale
   const siteUrl = await getRequestSiteUrl()
   const dict = await getDictionary(lang)
+  const displayName = lang === "ar" ? BUILD_PERSON_NAME_AR : dict.header.name
   const role = lang === "ar" ? "مهندس ذكاء اصطناعي ومنتجات تقنية" : "AI and Product Engineer"
   const topTags =
     lang === "ar"
@@ -426,10 +427,14 @@ export default async function BuildPage({ params }: { params: Promise<{ lang: st
 
   return (
     <>
+      <div className={styles.intro} dir={lang === "ar" ? "rtl" : "ltr"} aria-hidden="true">
+        <span className={lang === "ar" ? "font-thmanyah" : undefined}>{displayName}</span>
+      </div>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(personJsonLd) }} />
       <PortfolioClient
         dict={{ ...dict, articles: [] }}
         lang={lang}
+        headerName={lang === "ar" ? displayName : undefined}
         headerRole={role}
         avatarSrc="/Anas%20Hamad.png"
         hideExperience

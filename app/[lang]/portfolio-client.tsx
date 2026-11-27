@@ -133,6 +133,7 @@ type SimpleIconComponent = React.ComponentType<{
 export default function PortfolioClient({
   dict,
   lang,
+  headerName,
   headerRole,
   avatarSrc = "/anas-hamad.jpeg",
   hideExperience = false,
@@ -157,6 +158,7 @@ export default function PortfolioClient({
 }: {
   dict: Dictionary
   lang: Locale
+  headerName?: string
   headerRole?: string
   avatarSrc?: string
   hideExperience?: boolean
@@ -258,7 +260,7 @@ export default function PortfolioClient({
           >
             {splitBuildLayout ? (
               <>
-                {!isCompactArticlesView && <Header isLoaded={isLoaded} dict={dict} lang={lang} headerRole={headerRole} avatarSrc={avatarSrc} topTags={topTags} compact={compactHome} />}
+                {!isCompactArticlesView && <Header isLoaded={isLoaded} dict={dict} lang={lang} displayName={headerName} headerRole={headerRole} avatarSrc={avatarSrc} topTags={topTags} compact={compactHome} smallName />}
                 <Description isLoaded={isLoaded} dict={dict} lang={lang} topTags={topTags} description={description} activeView={descriptionView} setActiveView={navigateDescriptionView} interactive={compactHome} />
                 {!isCompactArticlesView && <CTAButtons isLoaded={isLoaded} dict={dict} lang={lang} secondaryActionLabel={secondaryActionLabel} secondaryActionTargetId={secondaryActionTargetId} secondaryActionIcon={secondaryActionIcon} directContactHref={directContactHref} onShowArticles={compactHome && !secondaryActionTargetId ? () => navigateDescriptionView("articles") : undefined} />}
                 {showcaseCard ? <BuildShowcaseCard isLoaded={isLoaded} card={showcaseCard} lang={lang} /> : null}
@@ -284,7 +286,7 @@ export default function PortfolioClient({
               </>
             ) : (
               <>
-                {!isCompactArticlesView && <Header isLoaded={isLoaded} dict={dict} lang={lang} headerRole={headerRole} avatarSrc={avatarSrc} topTags={topTags} compact={compactHome} />}
+                {!isCompactArticlesView && <Header isLoaded={isLoaded} dict={dict} lang={lang} displayName={headerName} headerRole={headerRole} avatarSrc={avatarSrc} topTags={topTags} compact={compactHome} />}
                 <Description isLoaded={isLoaded} dict={dict} lang={lang} topTags={topTags} description={description} activeView={descriptionView} setActiveView={navigateDescriptionView} interactive={compactHome} />
                 {!isCompactArticlesView && <CTAButtons isLoaded={isLoaded} dict={dict} lang={lang} secondaryActionLabel={secondaryActionLabel} secondaryActionTargetId={secondaryActionTargetId} secondaryActionIcon={secondaryActionIcon} directContactHref={directContactHref} onShowArticles={compactHome && !secondaryActionTargetId ? () => navigateDescriptionView("articles") : undefined} />}
                 {!hideExperience && <Experience isLoaded={isLoaded} experiences={dict.experiences} dict={dict} lang={lang} />}
@@ -355,18 +357,22 @@ function Header({
   isLoaded,
   dict,
   lang,
+  displayName,
   headerRole,
   avatarSrc,
   topTags,
   compact = false,
+  smallName = false,
 }: {
   isLoaded: boolean
   dict: Dictionary
   lang: Locale
+  displayName?: string
   headerRole?: string
   avatarSrc: string
   topTags?: string[]
   compact?: boolean
+  smallName?: boolean
 }) {
   return (
     <header
@@ -415,8 +421,11 @@ function Header({
         {!compact && (
           <div className="flex min-w-0 flex-col items-start gap-0">
             <div className="flex min-w-0 flex-wrap items-center gap-1.5">
-              <h1 className={cn(nameTypography, lang === "ar" && "font-thmanyah")}>
-                {dict.header.name}
+              <h1
+                aria-label={displayName ? dict.header.name : undefined}
+                className={cn(nameTypography, smallName && "text-base sm:text-xl", lang === "ar" && "font-thmanyah")}
+              >
+                {displayName ?? dict.header.name}
               </h1>
               <TooltipProvider delayDuration={100}>
                 <Tooltip>

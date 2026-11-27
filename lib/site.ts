@@ -29,5 +29,7 @@ export const SITE_DESCRIPTION_AR =
 export const PERSON_NAME_EN = "Anas Hamad"
 export const PERSON_NAME_AR = "أنس حمد"
 export const PERSON_NAME_AR_STYLED = "انــــــس حمد"
+// The kashidas select Thmanyah Sans's elongated medial meem.
+export const BUILD_PERSON_NAME_AR = "أنس حمــــد"
 
 export const absUrl = (path = "") => `${SITE_URL}${path.startsWith("/") ? path : `/${path}`}`
