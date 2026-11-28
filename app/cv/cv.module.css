@@ -110,7 +110,8 @@
 @media print {
   @page cv {
     size: A4;
-    margin: 15mm;
+    /* Keep browser-generated URL and timestamp out of the print margins. */
+    margin: 0;
   }
 
   .actions,
@@ -126,7 +127,9 @@
     page: cv;
     max-inline-size: none;
     margin: 0;
-    padding: 0;
+    padding: 15mm;
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
     background: white;
     color: black;
     color-scheme: light;

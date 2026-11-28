@@ -27,19 +27,19 @@ export const cvContent: Record<Locale, CvContent> = {
         role: "AI and Product Manager",
         dates: "2025 – Present",
         bullets: [
-          "Manage the internal operations product and lead its Next.js development, turning recurring data operations needs into platform features.",
-          "Built a company knowledge base that gives LLM-powered agents access to operational rules and context when they run internal workflows.",
-          "Automated recurring data processing with Python and built integrations that move data between internal systems, reducing manual work.",
-          "Developed a locally hosted LLM agent for routine workstation tasks.",
+          "Lead technology and AI development for internal operations at a performance marketing network. Manage the Next.js operations platform and turn recurring needs from data operations into platform features and automation priorities.",
+          "Built a company knowledge base for agentic workflows. It gives LLM-powered agents access to company procedures and operating rules while they carry out internal tasks.",
+          "Automated daily data processing with Python and built integrations between internal systems, reducing the manual work needed to move and prepare data for operations.",
+          "Developed a workstation agent powered by a locally hosted large language model, enabling routine tasks to run directly on the work machine.",
         ],
       },
       {
         company: "Atmet",
         role: "Agentic AI Engineer & Team Lead",
         bullets: [
-          "Lead the engineering team building an AI coworker that connects workplace apps and runs local agents.",
-          "Develop integrations that expose actions from connected apps as tools agents can call during a workflow.",
-          "Package repeatable procedures into reusable agent skills that define the steps and tools for multi-step tasks.",
+          "Lead the engineering team building an agentic AI platform that brings workplace chat, connected apps, and reusable workflows together. The platform runs agents locally to carry out business tasks.",
+          "Apply machine learning and large language models (LLMs) to agent workflows. Combine model reasoning with company knowledge and memory so agents can interpret requests and carry forward relevant context across steps.",
+          "Build integrations that expose actions in workplace apps as tools agents can call. Turn recurring procedures into reusable agent skills that specify the steps and tools needed to complete multi-step tasks across apps.",
         ],
       },
       {
@@ -47,9 +47,9 @@ export const cvContent: Record<Locale, CvContent> = {
         role: "AI Product Development",
         dates: "2024",
         bullets: [
-          "Built a business intelligence product for restaurants and cafés that brings operational and customer data into one platform.",
-          "Managed system integrations and automated Python data pipelines that generate more than 50 dynamic reports.",
-          "Developed TensorFlow models to predict customer behavior and surface trends for restaurant operators.",
+          "Led product development for a business intelligence platform for restaurants and cafés. Brought operational and customer data into one product so operators could track performance and spot trends in their dashboards.",
+          "Managed system integrations and built automated Python data pipelines that generate more than 50 dynamic reports, giving restaurant teams recurring analysis without compiling reports manually.",
+          "Developed TensorFlow machine learning models to predict customer behavior, giving restaurant operators a view of likely customer trends alongside their historical performance data.",
         ],
       },
       {
@@ -57,8 +57,8 @@ export const cvContent: Record<Locale, CvContent> = {
         role: "AI & Data Science Intern",
         dates: "2024",
         bullets: [
-          "Trained a Random Forest classifier on 500,000+ customer records and reached 89% accuracy using SMOTE and class weighting.",
-          "Used Pandas and NumPy to impute missing values with KNN and detect outliers with IQR. Fine-tuned local LLMs.",
+          "Trained a Random Forest classifier on more than 500,000 customer records, using SMOTE oversampling and class weighting to handle imbalanced classes and reach 89% accuracy.",
+          "Prepared training data with Pandas and NumPy, using K-nearest neighbors to impute missing values and the interquartile range to detect outliers. Also fine-tuned locally hosted LLMs.",
         ],
       },
       {
@@ -66,8 +66,8 @@ export const cvContent: Record<Locale, CvContent> = {
         role: "Python Developer Intern",
         dates: "2023",
         bullets: [
-          "Wrote SQL queries and Python scripts to retrieve and process financial transaction data.",
-          "Built in-memory data structures in Python, reducing transaction batch processing from 50 to 30 minutes.",
+          "Wrote SQL queries to retrieve financial transaction records and Python scripts to prepare them for batch processing.",
+          "Built in-memory Python data structures for transaction processing, cutting batch runtime from 50 minutes to 30 minutes, a 40% reduction.",
         ],
       },
     ],
@@ -111,19 +111,19 @@ export const cvContent: Record<Locale, CvContent> = {
         role: "مدير الذكاء الاصطناعي والمنتج",
         dates: "2025 – الآن",
         bullets: [
-          "أدير منتج العمليات الداخلية وأقود تطويره باستخدام Next.js، وأحوّل احتياجات عمليات البيانات المتكررة إلى ميزات في المنصة.",
-          "بنيت قاعدة معرفة للشركة تتيح للوكلاء المدعومين بنماذج لغوية كبيرة الرجوع إلى قواعد العمل والسياق التشغيلي أثناء تنفيذ المهام الداخلية.",
-          "أتمتُّ معالجة البيانات المتكررة باستخدام Python وبنيت تكاملات تنقل البيانات بين الأنظمة الداخلية لتقليل العمل اليدوي.",
-          "طوّرت وكيلًا يعمل بنموذج لغوي محلي لتنفيذ المهام الروتينية على جهاز العمل.",
+          "أقود تطوير التقنية والذكاء الاصطناعي للعمليات الداخلية في شبكة متخصصة في التسويق القائم على الأداء. أدير منصة العمليات المبنية باستخدام Next.js، وأحوّل احتياجات معالجة البيانات المتكررة إلى ميزات في المنصة وأولويات للأتمتة.",
+          "بنيت قاعدة معرفة للشركة تدعم سير العمل القائم على وكلاء الذكاء الاصطناعي. تتيح القاعدة للوكلاء المدعومين بنماذج لغوية كبيرة الرجوع إلى إجراءات الشركة وقواعدها أثناء تنفيذ المهام الداخلية.",
+          "أتمتُّ معالجة البيانات اليومية باستخدام Python وبنيت تكاملات تنقل البيانات بين الأنظمة الداخلية، مما قلّل العمل اليدوي اللازم لنقل البيانات وتجهيزها للعمليات.",
+          "طوّرت وكيلًا يعمل بنموذج لغوي كبير مستضاف محليًا لتنفيذ المهام الروتينية مباشرة على جهاز العمل.",
         ],
       },
       {
         company: "Atmet",
         role: "مهندس وكلاء ذكاء اصطناعي وقائد فريق",
         bullets: [
-          "أقود فريقًا هندسيًا يطوّر مساعدًا ذكيًا يربط تطبيقات العمل ويشغّل وكلاء محليين.",
-          "أطوّر تكاملات تتيح للوكلاء استدعاء إجراءات التطبيقات المتصلة كأدوات أثناء تنفيذ المهام.",
-          "أحوّل الإجراءات المتكررة إلى مهارات قابلة لإعادة الاستخدام تحدد خطوات المهام والأدوات المطلوبة لتنفيذها.",
+          "أقود الفريق الهندسي الذي يطوّر منصة لوكلاء الذكاء الاصطناعي تجمع محادثات العمل والتطبيقات المتصلة وسير العمل القابل لإعادة الاستخدام. تشغّل المنصة الوكلاء محليًا لتنفيذ مهام العمل.",
+          "أطبّق تقنيات تعلّم الآلة ونماذج اللغة الكبيرة (LLMs) في سير عمل الوكلاء. أربط قدرات الاستدلال في النماذج بمعرفة الشركة وذاكرة الوكيل لفهم الطلبات والاحتفاظ بالسياق اللازم عبر خطوات التنفيذ.",
+          "أبني تكاملات تتيح للوكلاء استدعاء وظائف تطبيقات العمل كأدوات. وأحوّل الإجراءات المتكررة إلى مهارات قابلة لإعادة الاستخدام تحدد الخطوات والأدوات اللازمة لإنجاز المهام متعددة الخطوات عبر التطبيقات.",
         ],
       },
       {
@@ -131,9 +131,9 @@ export const cvContent: Record<Locale, CvContent> = {
         role: "تطوير منتجات الذكاء الاصطناعي",
         dates: "2024",
         bullets: [
-          "بنيت منتج ذكاء أعمال للمطاعم والمقاهي يجمع بيانات العمليات والعملاء في منصة واحدة.",
-          "أدرت تكامل الأنظمة وأتمتُّ خطوط معالجة البيانات باستخدام Python لتوليد أكثر من 50 تقريرًا ديناميكيًا.",
-          "طوّرت نماذج باستخدام TensorFlow للتنبؤ بسلوك العملاء وتحديد الأنماط التي تهم مشغّلي المطاعم.",
+          "قدت تطوير منتج ذكاء أعمال للمطاعم والمقاهي. جمعت بيانات العمليات والعملاء في منصة واحدة ليتمكن المشغّلون من متابعة الأداء ورصد الاتجاهات عبر لوحات المعلومات.",
+          "أدرت تكامل الأنظمة وبنيت خطوط معالجة بيانات مؤتمتة باستخدام Python لتوليد أكثر من 50 تقريرًا ديناميكيًا، مما أتاح لفرق المطاعم الحصول على تحليلات دورية دون إعداد التقارير يدويًا.",
+          "طوّرت نماذج تعلّم آلة باستخدام TensorFlow للتنبؤ بسلوك العملاء، ليتمكن مشغّلو المطاعم من الاطّلاع على الاتجاهات المتوقعة إلى جانب بيانات الأداء السابقة.",
         ],
       },
       {
@@ -141,8 +141,8 @@ export const cvContent: Record<Locale, CvContent> = {
         role: "متدرب في الذكاء الاصطناعي وعلوم البيانات",
         dates: "2024",
         bullets: [
-          "درّبت مصنّف Random Forest على أكثر من 500 ألف سجل للعملاء وحققت دقة 89% باستخدام SMOTE وأوزان الفئات.",
-          "استخدمت Pandas وNumPy لتعويض القيم المفقودة باستخدام KNN ورصد القيم الشاذة باستخدام IQR، وأجريت ضبطًا دقيقًا لنماذج لغوية محلية.",
+          "درّبت مصنّف Random Forest على أكثر من 500 ألف سجل للعملاء. عالجت اختلال توازن الفئات باستخدام SMOTE وأوزان الفئات، وحققت دقة بلغت 89%.",
+          "جهّزت بيانات التدريب باستخدام Pandas وNumPy، وعوّضت القيم المفقودة بخوارزمية أقرب الجيران (KNN)، ورصدت القيم الشاذة بالمدى الربيعي (IQR). كما أجريت ضبطًا دقيقًا لنماذج لغوية مستضافة محليًا.",
         ],
       },
       {
@@ -150,8 +150,8 @@ export const cvContent: Record<Locale, CvContent> = {
         role: "متدرب تطوير بايثون",
         dates: "2023",
         bullets: [
-          "كتبت استعلامات SQL وبرامج Python لاسترجاع بيانات المعاملات المالية ومعالجتها.",
-          "بنيت في Python هياكل بيانات تعمل في الذاكرة، فخفّضت وقت معالجة دفعات المعاملات من 50 إلى 30 دقيقة.",
+          "كتبت استعلامات SQL لاسترجاع سجلات المعاملات المالية، وطوّرت برامج Python لتجهيزها للمعالجة على دفعات.",
+          "بنيت هياكل بيانات تعمل في الذاكرة باستخدام Python لمعالجة المعاملات، فخفّضت وقت معالجة الدفعة من 50 إلى 30 دقيقة، أي بنسبة 40%.",
         ],
       },
     ],
