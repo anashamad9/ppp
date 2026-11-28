@@ -139,7 +139,7 @@ export function TopControls({ lang, embedded = false }: TopControlsProps) {
     </nav>
   )
 
-  if (pathname === "/card" || pathname?.endsWith("/card")) {
+  if (pathname === "/card" || pathname?.endsWith("/card") || pathname === "/ar/cv") {
     return null
   }
 

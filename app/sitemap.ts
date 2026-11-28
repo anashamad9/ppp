@@ -48,6 +48,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 0.75,
     },
     ...articleUrls,
+    { url: `${SITE_URL}/cv` },
+    { url: `${SITE_URL}/ar/cv` },
     {
       url: `${SITE_URL}/en/resume`,
       lastModified: now,

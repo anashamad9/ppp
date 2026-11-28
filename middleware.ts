@@ -28,6 +28,17 @@ export function middleware(request: NextRequest) {
   const section = requestedLocale ? secondSegment : firstSegment
   const buildDefaultLocale = "ar"
 
+  const isCv = pathname === "/cv" || pathname === "/en/cv" || pathname === "/ar/cv"
+  if (isCv) {
+    if (isBuildHost || pathname === "/en/cv") {
+      const destination = isBuildHost ? new URL("https://anashamad.com") : request.nextUrl.clone()
+      destination.pathname = pathname === "/ar/cv" ? "/ar/cv" : "/cv"
+      destination.search = request.nextUrl.search
+      return NextResponse.redirect(destination, 308)
+    }
+    return NextResponse.next()
+  }
+
   // Keep articles and their legacy portfolio listings on the personal site.
   const isArticleSource = pathname.endsWith(".md")
   const needsLocale = !isArticleSource && (section === "articles" || section === "resume")
