@@ -9,8 +9,8 @@ import {
   SITE_EMAIL,
 } from "@/lib/site"
 import { getRequestSiteUrl } from "@/lib/site-url.server"
+import NameIntro from "../name-intro"
 import PortfolioClient from "../portfolio-client"
-import styles from "./build-intro.module.css"
 
 export async function generateMetadata({ params }: { params: Promise<{ lang: string }> }): Promise<Metadata> {
   const { lang: langParam } = await params
@@ -427,9 +427,7 @@ export default async function BuildPage({ params }: { params: Promise<{ lang: st
 
   return (
     <>
-      <div className={styles.intro} dir={lang === "ar" ? "rtl" : "ltr"} aria-hidden="true">
-        <span className={lang === "ar" ? "font-thmanyah" : undefined}>{displayName}</span>
-      </div>
+      <NameIntro name={displayName} lang={lang} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(personJsonLd) }} />
       <PortfolioClient
         dict={{ ...dict, articles: [] }}

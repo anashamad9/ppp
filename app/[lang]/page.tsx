@@ -3,6 +3,7 @@ import type { Locale } from "@/i18n-config"
 import { getDictionary } from "@/lib/dictionaries"
 import { PERSON_NAME_AR, PERSON_NAME_AR_STYLED, PERSON_NAME_EN, SITE_DESCRIPTION_AR, SITE_DESCRIPTION_EN, SITE_EMAIL, SITE_TITLE_AR, SITE_TITLE_EN } from "@/lib/site"
 import { getRequestSiteUrl } from "@/lib/site-url.server"
+import NameIntro from "./name-intro"
 import PortfolioClient from "./portfolio-client"
 
 const featuredArticleIds = new Set([11, 8, 7, 1])
@@ -105,6 +106,7 @@ export default async function Page({ params }: { params: Promise<{ lang: string 
   // Render the client component and pass data via props
   return (
     <>
+      <NameIntro name={lang === "ar" ? PERSON_NAME_AR : PERSON_NAME_EN} lang={lang} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(personJsonLd) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(articleItemListJsonLd) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteJsonLd) }} />

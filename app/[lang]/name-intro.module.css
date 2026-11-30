@@ -29,6 +29,9 @@
   line-height: 1.25;
   white-space: nowrap;
   /* Overscan the text so the soft edge can clear both sides completely. */
+  -webkit-mask-image: linear-gradient(var(--reveal-direction), #000 48%, transparent 52%);
+  -webkit-mask-size: 220% 100%;
+  -webkit-mask-repeat: no-repeat;
   mask-image: linear-gradient(var(--reveal-direction), #000 48%, transparent 52%);
   mask-size: 220% 100%;
   mask-repeat: no-repeat;
@@ -49,10 +52,12 @@
 
 @keyframes reveal-name {
   0% {
+    -webkit-mask-position: var(--reveal-start) center;
     mask-position: var(--reveal-start) center;
   }
 
   65%, 100% {
+    -webkit-mask-position: var(--reveal-end) center;
     mask-position: var(--reveal-end) center;
   }
 }
