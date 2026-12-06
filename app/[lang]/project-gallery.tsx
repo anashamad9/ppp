@@ -6,6 +6,7 @@ import useEmblaCarousel from "embla-carousel-react"
 import { ArrowLeft, ArrowRight, X } from "lucide-react"
 import Image from "next/image"
 
+import { useTheme } from "@/components/theme-provider"
 import { Button } from "@/components/ui/button"
 import { Dialog, DialogClose, DialogOverlay, DialogPortal, DialogTitle, DialogTrigger } from "@/components/ui/dialog"
 import { Sheet, SheetClose, SheetOverlay, SheetPortal, SheetTitle, SheetTrigger } from "@/components/ui/sheet"
@@ -17,6 +18,8 @@ export type ProjectImage = {
   src: string
   alt: string
   title?: string
+  dark?: { src: string; thumbnail: string }
+  thumbnail?: string
   poster?: string
 }
 
@@ -27,13 +30,15 @@ const modalMotion = "motion-reduce:data-[state=open]:animate-none motion-reduce:
 
 function ProjectThumbnail({ image, sizes, loading }: { image: ProjectImage; sizes: string; loading?: "eager" }) {
   if (image.src.endsWith(".mp4") && !image.poster) {
-    return <video src={image.src} aria-label={image.alt} muted playsInline preload="metadata" className="h-full w-full object-cover" />
+    return <video src={image.src} aria-label={image.alt} muted playsInline preload="metadata" className="h-full w-full object-contain" />
   }
 
-  return <Image src={image.poster ?? image.src} alt={image.alt} fill sizes={sizes} loading={loading} draggable={false} className="object-cover" />
+  return <Image src={image.poster ?? image.src} alt={image.alt} fill sizes={sizes} loading={loading} draggable={false} className="object-contain" />
 }
 
-export function ProjectGallery({ images, lang }: { images: ProjectImage[]; lang: Locale }) {
+export function ProjectGallery({ images: originals, lang }: { images: ProjectImage[]; lang: Locale }) {
+  const { resolvedTheme } = useTheme()
+  const images = resolvedTheme === "dark" ? originals.map((image) => image.dark ? { ...image, ...image.dark } : image) : originals
   const isArabic = lang === "ar"
   const direction = isArabic ? "rtl" : "ltr"
   const title = isArabic ? "معرض الأعمال" : "Portfolio gallery"
@@ -46,8 +51,32 @@ export function ProjectGallery({ images, lang }: { images: ProjectImage[]; lang:
   const [activeIndex, setActiveIndex] = useState(0)
   const [isSheetOpen, setIsSheetOpen] = useState(false)
   const [isPreviewOpen, setIsPreviewOpen] = useState(false)
-  const [shouldPlayVideo, setShouldPlayVideo] = useState(false)
   const { ref: galleryRef, style: fontVars, capture: captureFontVars } = usePortalFontVars<HTMLElement>()
+  const [review, setReview] = useState(false)
+  const [kept, setKept] = useState<string[]>([])
+  const [onlyKept, setOnlyKept] = useState(false)
+
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).get("review") !== "1") return
+    captureFontVars()
+    setReview(true)
+    setIsSheetOpen(true)
+    try {
+      const saved: unknown = JSON.parse(localStorage.getItem("portfolio-gallery-shortlist") ?? "[]")
+      if (Array.isArray(saved)) setKept(saved.filter((item): item is string => typeof item === "string"))
+    } catch { /* The shortlist also works in memory when storage is unavailable. */ }
+  }, [captureFontVars])
+
+  function toggleKeep(src: string) {
+    const next = kept.includes(src) ? kept.filter((item) => item !== src) : [...kept, src]
+    setKept(next)
+    try { localStorage.setItem("portfolio-gallery-shortlist", JSON.stringify(next)) } catch { /* Storage is optional. */ }
+  }
+
+  const keptNumbers = originals.flatMap((image, index) =>
+    kept.includes(image.src) ? [String(index + 1).padStart(2, "0")] : [])
+
+  const [shouldPlayVideo, setShouldPlayVideo] = useState(false)
 
   useEffect(() => {
     if (!carousel) return
@@ -101,9 +130,9 @@ export function ProjectGallery({ images, lang }: { images: ProjectImage[]; lang:
         <div ref={viewportRef} className="relative overflow-hidden rounded-lg bg-muted">
           <div aria-hidden="true" className="flex touch-pan-y touch-pinch-zoom">
             {images.map((image, index) => (
-              <div key={`${image.src}-${index}`} className="relative aspect-[5/4] min-w-0 flex-[0_0_100%]">
+              <div key={originals[index].src} className="relative aspect-[5/4] min-w-0 flex-[0_0_100%]">
                 {image.src.endsWith(".mp4") && index === activeIndex && shouldPlayVideo && !isSheetOpen && !isPreviewOpen ? (
-                  <video src={image.src} poster={image.poster} autoPlay muted loop playsInline className="h-full w-full object-cover" />
+                  <video src={image.src} poster={image.poster} autoPlay muted loop playsInline className="h-full w-full object-contain" />
                 ) : (
                   <ProjectThumbnail image={image} sizes={carouselSizes} loading={Math.abs(index - activeIndex) <= 1 ? "eager" : undefined} />
                 )}
@@ -125,7 +154,7 @@ export function ProjectGallery({ images, lang }: { images: ProjectImage[]; lang:
             lang={lang}
             aria-describedby={undefined}
             className={cn(
-              "fixed inset-0 z-[100] m-auto aspect-square h-fit w-[min(92vw,85dvh,48rem)] overflow-hidden rounded-lg bg-background shadow-xl duration-150 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=closed]:animate-out data-[state=closed]:fade-out-0",
+              "fixed inset-0 z-[100] m-auto aspect-[5/4] h-fit w-[min(94vw,110dvh,70rem)] overflow-hidden rounded-lg bg-background shadow-xl duration-150 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=closed]:animate-out data-[state=closed]:fade-out-0",
               modalMotion,
             )}
           >
@@ -141,11 +170,11 @@ export function ProjectGallery({ images, lang }: { images: ProjectImage[]; lang:
                 <X aria-hidden="true" />
               </Button>
             </DialogClose>
-            <div className="relative aspect-square w-full">
+            <div className="relative aspect-[5/4] w-full">
               {activeImage.src.endsWith(".mp4") ? (
                 <video src={activeImage.src} poster={activeImage.poster} aria-label={activeImage.alt} autoPlay muted loop playsInline controls className="h-full w-full object-contain" />
               ) : (
-                <Image src={activeImage.src} alt={activeImage.alt} fill sizes="(min-width: 835px) 768px, 92vw" className="object-contain" />
+                <Image src={activeImage.src} alt={activeImage.alt} fill sizes="(min-width: 1200px) 1120px, 94vw" className="object-contain" />
               )}
             </div>
           </DialogPrimitive.Content>
@@ -196,23 +225,66 @@ export function ProjectGallery({ images, lang }: { images: ProjectImage[]; lang:
                     </Button>
                   </SheetClose>
                 </div>
+                {review && (
+                  <div className="mx-auto flex w-full max-w-[1120px] flex-wrap items-center gap-3 px-4 pb-3 text-xs sm:px-6">
+                    <label className="flex items-center gap-2">
+                      <input type="checkbox" checked={onlyKept} onChange={(event) => setOnlyKept(event.target.checked)} />
+                      {isArabic ? "المختارة فقط" : "Show kept"} ({keptNumbers.length})
+                    </label>
+                    {keptNumbers.length > 0 && (
+                      <input
+                        aria-label={isArabic ? "أرقام الصور المختارة" : "Kept image numbers"}
+                        dir="ltr" readOnly value={keptNumbers.join(", ")}
+                        onFocus={(event) => event.currentTarget.select()}
+                        className="min-w-32 max-w-lg flex-1 rounded bg-muted px-2 py-1 tabular-nums"
+                      />
+                    )}
+                  </div>
+                )}
                 <div className="min-h-0 overflow-y-auto overscroll-contain">
                   <div className="mx-auto grid max-w-[1120px] grid-cols-2 gap-2 px-4 pb-4 pt-1 sm:grid-cols-3 sm:gap-3 sm:px-6 sm:pb-6 lg:grid-cols-4">
-                    {images.map((image, index) => (
-                      <SheetClose asChild key={`${image.src}-${index}`}>
-                        <button
-                          type="button"
-                          aria-current={index === activeIndex ? "true" : undefined}
-                          onClick={() => carousel?.scrollTo(index, true)}
-                          className={cn(
-                            "relative aspect-square min-w-0 overflow-hidden rounded-md bg-muted transition-opacity hover:opacity-80 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
-                            index === activeIndex && "ring-2 ring-foreground ring-offset-2 ring-offset-background",
+                    {review && onlyKept && keptNumbers.length === 0 && (
+                      <p className="col-span-full py-4 text-sm text-muted-foreground">
+                        {isArabic ? "ألغِ تصفية المختارة فقط لتحديد صور." : "Turn off Show kept to choose images."}
+                      </p>
+                    )}
+                    {images.map((image, index) => {
+                      const src = originals[index].src
+                      const selected = kept.includes(src)
+                      if (review && onlyKept && !selected) return null
+                      return (
+                        <div key={src} className="min-w-0">
+                          <SheetClose asChild>
+                            <button
+                              type="button"
+                              aria-current={index === activeIndex ? "true" : undefined}
+                              onClick={() => carousel?.scrollTo(index, true)}
+                              className={cn(
+                                "relative block aspect-[5/4] w-full min-w-0 overflow-hidden rounded-md transition-opacity hover:opacity-80 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
+                                index === activeIndex && "ring-2 ring-foreground ring-offset-2 ring-offset-background",
+                              )}
+                            >
+                              {image.thumbnail ? (
+                                <Image src={image.thumbnail} alt={image.alt} fill sizes={thumbnailSizes} className="object-contain" />
+                              ) : (
+                                <ProjectThumbnail image={image} sizes={thumbnailSizes} />
+                              )}
+                            </button>
+                          </SheetClose>
+                          {!review && image.title && (
+                            <span className="block truncate pt-1.5 text-xs text-muted-foreground">{image.title}</span>
                           )}
-                        >
-                          <ProjectThumbnail image={image} sizes={thumbnailSizes} />
-                        </button>
-                      </SheetClose>
-                    ))}
+                          {review && (
+                            <label className="flex cursor-pointer items-center gap-1.5 py-2 text-xs">
+                              <input type="checkbox" checked={selected} onChange={() => toggleKeep(src)}
+                                aria-label={`${isArabic ? "اختيار" : "Keep"} ${index + 1} — ${image.alt}`} />
+                              <span dir="ltr" className="tabular-nums text-muted-foreground">{String(index + 1).padStart(2, "0")}</span>
+                              <span className="truncate">{image.title}</span>
+                            </label>
+                          )}
+                        </div>
+                      )
+                    })}
                   </div>
                 </div>
               </DialogPrimitive.Content>

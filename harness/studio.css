@@ -1,0 +1,146 @@
+* { box-sizing: border-box; }
+html, body, figure { margin: 0; }
+.stage, .composition { position: absolute; inset: 0; }
+.composition { transform-origin: 0 0; }
+.board {
+  position: absolute;
+  line-height: 0;
+  filter: drop-shadow(0 2px 3px #00000012) drop-shadow(0 14px 19px #00000022);
+}
+.board img { width: 100%; display: block; }
+.window .board, .angle .board, .detail .board, .spotlight .board, .isometric .board {
+  width: 91%;
+}
+.angle .board {
+  transform: perspective(2100px) rotateX(9deg) rotateY(-11deg) rotateZ(-4deg);
+}
+.spotlight .board { width: 65%; }
+.detail .board { width: 85%; }
+.isometric .board {
+  transform: perspective(1600px) rotateX(24deg) rotateY(-9deg) rotateZ(-9deg);
+}
+.isometric img {
+  mask-image: linear-gradient(115deg, transparent, #000 9%, #000 88%, transparent);
+}
+.layers .board:first-child {
+  width: 86%;
+  transform: perspective(1700px) rotateX(18deg) rotateY(-8deg) rotateZ(-8deg);
+  opacity: .64;
+}
+.layers .board:first-child img {
+  mask-image: linear-gradient(140deg, #000 30%, transparent 91%);
+}
+.layers .board:nth-child(2) {
+  width: 68%; left: 26%; top: 35%;
+  transform: perspective(1700px) rotateX(18deg) rotateY(-8deg) rotateZ(-8deg);
+}
+.phones .board { width: 36%; transform: rotate(-2deg); }
+.phones .board:nth-child(2) { left: 41%; top: 6%; transform: rotate(2deg); }
+.devices .board:first-child { width: 54%; }
+.devices .board:nth-child(2) { width: 30%; left: 50%; top: 19%; }
+.strips .board { width: 80%; transform: rotate(-3deg); }
+.strips .board:nth-child(2) { left: 9%; top: 34%; width: 75%; }
+.tiles .board { width: 44%; transform: rotate(-2deg); }
+.tiles .board:nth-child(2) { width: 37%; left: 49%; top: 13%; transform: rotate(2deg); }
+.tiles .board:nth-child(3) { width: 45%; left: 12%; top: 62%; }
+.briefing .board:first-child { width: 88%; }
+.briefing .board:nth-child(2) { width: 49%; top: 40%; }
+.briefing .board:nth-child(3) { width: 35%; left: 53%; top: 40%; }
+
+.stage { overflow: hidden; isolation: isolate; }
+/* A sharp and a softly defocused copy share one plane. The elliptical mask
+   reveals the soft copy only at the perimeter, leaving the focal rows intact. */
+.board .peripheral-blur {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  filter: blur(3px);
+  mask-image: radial-gradient(ellipse at 49% 50%, transparent 27%, #0009 64%, black 92%);
+}
+.spread, .sweep { --tilt: perspective(1800px) rotateX(34deg) rotateY(-11deg) rotateZ(-27deg); }
+.spread .board:first-child {
+  width: 155%; left: -29%; top: -8%; transform: var(--tilt);
+  opacity: .66; filter: blur(1.3px);
+  mask-image: radial-gradient(ellipse at 53% 49%, black 25%, #000c 57%, transparent 83%);
+}
+.spread .board:nth-child(2) {
+  left: 6%; top: 29%; width: 91%; transform: var(--tilt);
+  filter: drop-shadow(-6px 28px 20px #0005);
+}
+.spread .board:nth-child(2) img { border-radius: 3px; }
+.sweep .board {
+  width: 126%; left: 51%; top: 51%;
+  transform: translate(-50%,-50%) perspective(1850px) rotateX(32deg) rotateY(-13deg) rotateZ(-23deg);
+  mask-image: radial-gradient(ellipse at 49% 49%, black 36%, #000e 57%, #0004 88%, transparent);
+}
+.spread::after, .sweep::after {
+  content: ''; position: absolute; inset: 0; pointer-events: none;
+  background: radial-gradient(ellipse at 51% 49%, transparent 35%, #0000000d 70%, #00000029);
+}
+.desk .board:first-child {
+  width: 91%; left: -20%; top: 3%; transform: rotate(-8deg);
+  opacity: .27; filter: blur(4px);
+  mask-image: linear-gradient(145deg, black 26%, transparent 90%);
+}
+.desk .board:nth-child(2) {
+  width: 67%; left: 29%; top: 49%; transform: translateY(-46%) rotate(-4deg);
+}
+.edge .board {
+  width: 119%; left: 8%; top: 14%;
+  filter: drop-shadow(0 8px 20px #0002);
+}
+.solo .board { width: 35%; }
+.trio .board { width: 30%; }
+.trio .board:nth-child(2) { left: 33%; }
+.trio .board:nth-child(3) { left: 66%; }
+.quartet .board { width: 29%; transform: rotate(-9deg); }
+.quartet .board:nth-child(2) { left: 23%; top: 6%; }
+.quartet .board:nth-child(3) { left: 46%; top: 12%; }
+.quartet .board:nth-child(4) { left: 69%; top: 18%; }
+.fan .board { width: 35%; }
+.fan .board:first-child { left: 0; top: 10%; transform: rotate(-13deg); }
+.fan .board:nth-child(2) { left: 54%; top: 10%; transform: rotate(13deg); }
+.fan .board:nth-child(3) { left: 27%; z-index: 1; }
+.phone-edge .board {
+  width: 72%; left: 14%; top: 12%;
+  transform: perspective(1850px) rotateY(-12deg) rotateZ(-9deg);
+}
+.diagonal .board:first-child { width: 53%; top: -32%; left: -4%; transform: rotate(-16deg); }
+.diagonal .board:nth-child(2) { width: 56%; top: 20%; left: 47%; transform: rotate(-16deg); }
+.phone-pullout .board:first-child {
+  width: 60%; top: 5%; left: -7%; transform: rotate(-8deg);
+}
+.phone-pullout .board:nth-child(2) {
+  width: 57%; left: 37%; top: 35%; transform: rotate(2deg);
+  filter: drop-shadow(-4px 16px 20px #0003);
+}
+.phone-pullout .board:nth-child(2) img { border-radius: 5% / 17%; }
+
+.record {
+  --plane: perspective(1800px) rotateX(29deg) rotateY(-13deg) rotateZ(-26deg);
+}
+.record .board:first-child {
+  width: 146%; left: -13%; top: 0; transform: var(--plane);
+  filter: brightness(.74) blur(1.2px);
+  mask-image: radial-gradient(ellipse at 56% 47%, black 32%, #0009 63%, transparent 86%);
+}
+.record .board:nth-child(2) {
+  width: 78%; top: 64%; left: -23%; transform: var(--plane);
+  filter: brightness(.75) blur(.8px);
+  mask-image: linear-gradient(140deg, transparent, black 33%, black 70%, transparent);
+}
+.record .board:nth-child(3) {
+  width: 59%; left: 19%; top: 16%; transform: var(--plane);
+  filter: drop-shadow(-4px 26px 24px #0009);
+}
+.record .board:nth-child(3) img { border-radius: 7px; }
+.record::after {
+  content: ''; position: absolute; inset: 0; pointer-events: none;
+  background: radial-gradient(ellipse at 49% 47%, transparent 35%, #10111319 67%, #101113ad 101%);
+}
+
+.sweep.reverse .board {
+  transform: translate(-50%,-50%) perspective(1750px) rotateX(25deg) rotateY(12deg) rotateZ(17deg);
+}
+.record .board:nth-child(3) .peripheral-blur {
+  filter: blur(1.8px);
+  mask-image: radial-gradient(ellipse at 40% 36%, transparent 38%, #0008 72%, black 100%);
+}

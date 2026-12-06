@@ -1,0 +1,7 @@
+{
+  "name": "portfolio-image-harness",
+  "private": true,
+  "type": "module",
+  "scripts": { "shoot": "node shoot.mjs", "capture": "node capture.mjs", "render": "node render.mjs" },
+  "dependencies": { "playwright-core": "1.56.1", "sharp": "0.34.5" }
+}

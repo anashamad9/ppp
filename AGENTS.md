@@ -28,3 +28,11 @@ the PPP personal website.
   generated PNG; on-site headers and related cards use the generated SVG.
 - Run `npm run build` after article changes. The build discovers enabled
   articles and generates both image formats without a separate generation step.
+
+## Portfolio images
+
+The build page gallery is driven by `harness/`. Read `harness/README.md` before touching it. In short:
+
+- `harness/gallery.json` is the ordered list the site shows; each entry names a shot and its project in `harness/projects.json` (the project title is the name shown on the site).
+- `harness/scenes.json` holds the recipe for every shot, `harness/sources/` the raw screenshots, and `npm --prefix harness run render` writes the 2400 x 1920 WebP and its 800 x 640 thumbnail into `public/projects/`.
+- When asked to "check this repo and update the shots", or when handed raw screenshots, follow the two workflows in `harness/README.md`. Keep the house style: neutral gray gradient backgrounds only, no borders or frames, real UI only, one idea per image.

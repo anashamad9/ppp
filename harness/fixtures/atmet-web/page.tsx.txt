@@ -1,0 +1,12 @@
+import { OverviewView } from "../app/overview"
+
+export default function PortfolioDemo() {
+  return <main style={{ maxWidth: 940, margin: "24px auto" }}>
+    <OverviewView
+      me={{ name: "Lina", email: "lina@example.test" }}
+      workspace={{ id: "portfolio-demo", name: "North Studio", role: "member" }}
+      brain={{ hosting: "cloud", status: "online", website: "https://north.example", description: "An independent design and engineering studio in Amman.", teamSize: "2–10", departments: ["Design", "Engineering"], lastSeenAt: null }}
+      people={6}
+    />
+  </main>
+}

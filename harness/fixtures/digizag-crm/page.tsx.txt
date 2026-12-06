@@ -1,0 +1,4 @@
+import { CoreWorkspace } from "@/components/core-workspace"
+export default function PortfolioDemo() {
+  return <CoreWorkspace lang="en" workspaceId="portfolio-demo" />
+}

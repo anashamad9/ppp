@@ -1,0 +1,717 @@
+[
+  {
+    "id": "deer",
+    "repo": "Moeen-System/App",
+    "revision": "920bb4a94132a3e83d7d8bb4a99fbc8b6931ef26",
+    "title": {
+      "en": "Deer Workspace",
+      "ar": "مساحة دير"
+    },
+    "alt": {
+      "en": "Deer’s task list layered over a project workspace.",
+      "ar": "قائمة مهام دير أمام مساحة عمل المشروع."
+    },
+    "layout": "layers",
+    "sources": [
+      {
+        "key": "deer-workspace",
+        "file": "docs/review/workspace_data/en_light_projects_p_app.png",
+        "darkFile": "docs/review/workspace_data/en_dark_projects_p_app_channel.png"
+      },
+      {
+        "key": "deer",
+        "file": "apps/web/public/appearance_previews/workspace_en_light_edge_to_edge.webp",
+        "darkFile": "apps/web/public/appearance_previews/workspace_en_dark_edge_to_edge.webp"
+      },
+      {
+        "key": "deer-task-record",
+        "route": "/tasks",
+        "fixture": "deer-task.mjs",
+        "ready": "APP-144",
+        "selector": "#portfolio-task",
+        "scheme": "dark",
+        "density": 3
+      }
+    ]
+  },
+  {
+    "id": "deer-site",
+    "repo": "Moeen-System/Website",
+    "revision": "ef300ab807e26b06c2b6dba5e8151d2e50478fe5",
+    "title": {
+      "en": "Deer Website",
+      "ar": "موقع دير"
+    },
+    "alt": {
+      "en": "Deer’s Arabic product homepage and workspace preview.",
+      "ar": "الصفحة العربية لدير مع معاينة مساحة العمل."
+    },
+    "layout": "window",
+    "sources": [
+      {
+        "key": "deer-site",
+        "route": "/",
+        "origin": "https://deerapp.co",
+        "ready": "مساحة عمل",
+        "through": "main .hero"
+      }
+    ]
+  },
+  {
+    "id": "dental",
+    "repo": "anashamad9/dental-trek-platform",
+    "revision": "e43fe66d2fddf899d4962b105b03eb5b801bb2a0",
+    "title": {
+      "en": "Dental Trek",
+      "ar": "دنتال تريك"
+    },
+    "alt": {
+      "en": "The patient directory in a demo Dental Trek clinic.",
+      "ar": "دليل المرضى في عيادة تجريبية على دنتال تريك."
+    },
+    "layout": "detail",
+    "sources": [
+      {
+        "key": "dental",
+        "route": "/patients",
+        "fixture": "dental.mjs",
+        "ready": "Lina Noor",
+        "selector": ".workspace-page > div:nth-child(3)",
+        "scheme": "light"
+      }
+    ]
+  },
+  {
+    "id": "atmet",
+    "repo": "anashamad9/Atmet",
+    "revision": "b739332fa518e522bfe1c4433b707d166073bbd1",
+    "title": {
+      "en": "Atmet",
+      "ar": "أتمت"
+    },
+    "alt": {
+      "en": "Atmet’s interactive context and token usage chart.",
+      "ar": "الرسم التفاعلي في أتمت لمقارنة استهلاك الرموز."
+    },
+    "layout": "spotlight",
+    "sources": [
+      {
+        "key": "atmet",
+        "route": "/",
+        "selector": "#business-features article:first-child",
+        "scheme": "dark",
+        "ready": "Less token usage"
+      }
+    ]
+  },
+  {
+    "id": "onqoud",
+    "repo": "Onqoud/landing-page",
+    "revision": "e8d7d2193812d105ccfd5895d14b7edda7f8fa00",
+    "title": {
+      "en": "Onqoud",
+      "ar": "عنقود"
+    },
+    "alt": {
+      "en": "Onqoud’s restaurant intelligence website.",
+      "ar": "واجهة موقع عنقود لتحليلات المطاعم."
+    },
+    "layout": "angle",
+    "sources": [
+      {
+        "key": "onqoud",
+        "route": "/en",
+        "ready": "Say goodbye to",
+        "through": "section[aria-label=\"Onqoud dashboard preview\"]"
+      }
+    ]
+  },
+  {
+    "id": "atmet-web",
+    "repo": "Atmet-AI/atmet-web",
+    "revision": "e603d16bb6682cfa5dc058d8144a6710fac65281",
+    "title": {
+      "en": "Atmet Workspace",
+      "ar": "مساحة أتمت"
+    },
+    "alt": {
+      "en": "Atmet’s workspace overview and onboarding checklist for a demo studio.",
+      "ar": "نظرة عامة على مساحة أتمت وخطوات الإعداد لاستوديو تجريبي."
+    },
+    "layout": "detail",
+    "sources": [
+      {
+        "key": "atmet-web",
+        "route": "/portfolio-demo",
+        "ready": "Welcome back, Lina",
+        "selector": "main",
+        "scheme": "light"
+      }
+    ]
+  },
+  {
+    "id": "cera",
+    "repo": "anashamad9/cera-medical-app",
+    "revision": "f44adc704e98443fc00a90e3e9395c81d5d1f4fd",
+    "title": {
+      "en": "Cera Medical",
+      "ar": "سيرا ميديكال"
+    },
+    "alt": {
+      "en": "Cera Medical’s native service dashboard on iPhone and iPad.",
+      "ar": "لوحة الخدمة في تطبيق سيرا ميديكال على الآيفون والآيباد."
+    },
+    "layout": "devices",
+    "sources": [
+      {
+        "key": "cera-tablet",
+        "file": "Cera-iPad-13.png",
+        "device": "ipad"
+      },
+      {
+        "key": "cera-phone",
+        "file": "Cera-iPhone-15-Pro.png",
+        "device": "iphone"
+      }
+    ]
+  },
+  {
+    "id": "deer-mobile",
+    "repo": "Moeen-System/App",
+    "revision": "920bb4a94132a3e83d7d8bb4a99fbc8b6931ef26",
+    "title": {
+      "en": "Deer Mobile",
+      "ar": "دير للجوال"
+    },
+    "alt": {
+      "en": "Arabic and English mobile home screens in Deer’s demo workspace.",
+      "ar": "شاشتا دير للجوال بالعربية والإنجليزية في مساحة تجريبية."
+    },
+    "layout": "phones",
+    "sources": [
+      {
+        "key": "deer-mobile-ar",
+        "file": "connected_ar_light.png",
+        "darkFile": "connected_ar_dark.png",
+        "device": "iphone"
+      },
+      {
+        "key": "deer-mobile-en",
+        "file": "connected_en_light.png",
+        "darkFile": "connected_en_dark.png",
+        "device": "iphone"
+      }
+    ]
+  },
+  {
+    "id": "digizag-platform",
+    "repo": "anashamad9/Digizag-system",
+    "revision": "744994b1b445472e673ba49ccc1df48947267731",
+    "title": {
+      "en": "DigiZag Platform",
+      "ar": "منصة ديجيزاغ"
+    },
+    "alt": {
+      "en": "Two Arabic mobile views from the DigiZag marketplace design.",
+      "ar": "شاشتان بالعربية من تصميم سوق ديجيزاغ للجوال."
+    },
+    "layout": "phones",
+    "sources": [
+      {
+        "key": "digi-home",
+        "file": "digi-home.png",
+        "device": "iphone",
+        "bakedIsland": true
+      },
+      {
+        "key": "digi-market",
+        "file": "digi-market.png",
+        "device": "iphone",
+        "bakedIsland": true
+      },
+      {
+        "key": "digi-offer",
+        "file": "digi-offer.png",
+        "device": "iphone",
+        "bakedIsland": true
+      },
+      {
+        "key": "digi-quick",
+        "file": "digi-quick.png",
+        "device": "iphone",
+        "bakedIsland": true
+      },
+      {
+        "key": "digi-staff",
+        "file": "digi-staff.png",
+        "device": "iphone",
+        "bakedIsland": true
+      },
+      {
+        "key": "digi-ai",
+        "file": "digi-ai.png",
+        "device": "iphone",
+        "bakedIsland": true
+      },
+      {
+        "key": "digi-settings",
+        "file": "digi-settings.png",
+        "device": "iphone",
+        "bakedIsland": true
+      },
+      {
+        "key": "digi-market-night",
+        "file": "digi-market-night.png",
+        "device": "iphone",
+        "bakedIsland": true
+      }
+    ]
+  },
+  {
+    "id": "digizag-affiliate",
+    "repo": "anashamad9/Digizag-system",
+    "revision": "744994b1b445472e673ba49ccc1df48947267731",
+    "title": {
+      "en": "DigiZag Affiliate Workspace",
+      "ar": "مساحة شركاء ديجيزاغ"
+    },
+    "alt": {
+      "en": "Affiliate performance and payout trends from a synthetic DigiZag partner workspace.",
+      "ar": "أداء الشركاء واتجاهات العوائد في مساحة تجريبية على ديجيزاغ."
+    },
+    "layout": "window",
+    "sources": [
+      {
+        "key": "digizag-affiliate",
+        "route": "/preview/home",
+        "fixture": "affiliate.mjs",
+        "ready": "Olive Market",
+        "crop": [
+          0,
+          0,
+          1,
+          0.79
+        ]
+      }
+    ]
+  },
+  {
+    "id": "watheeq",
+    "repo": "anashamad9/watheeq-system",
+    "revision": "2172981012cd69099f3458fd5f980dabc28f60a5",
+    "title": {
+      "en": "Watheeq",
+      "ar": "وثيق"
+    },
+    "alt": {
+      "en": "Watheeq’s executive dashboard with meeting summaries.",
+      "ar": "ملخصات الاجتماعات في لوحة وثيق التنفيذية."
+    },
+    "layout": "briefing",
+    "sources": [
+      {
+        "key": "watheeq",
+        "file": "playwright-dashboard-desktop.png",
+        "panels": [
+          [
+            0.216,
+            0.059,
+            0.756,
+            0.246
+          ],
+          [
+            0.219,
+            0.315,
+            0.422,
+            0.325
+          ],
+          [
+            0.657,
+            0.315,
+            0.309,
+            0.212
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "id": "digizag-site",
+    "repo": "anashamad9/Digizag-website",
+    "revision": "58c2847a14ab26643cbb972d0ad174731b1a181c",
+    "title": {
+      "en": "DigiZag Website",
+      "ar": "موقع ديجيزاغ"
+    },
+    "alt": {
+      "en": "The public DigiZag affiliate marketing website.",
+      "ar": "واجهة ديجيزاغ للتسويق بالعمولة."
+    },
+    "layout": "window",
+    "sources": [
+      {
+        "key": "digizag-site",
+        "route": "/",
+        "ready": "Performance marketing across",
+        "through": "section#home"
+      }
+    ]
+  },
+  {
+    "id": "digizag-crm",
+    "repo": "anashamad9/Digizag-crm",
+    "revision": "ed87f7c364cfd72cb41ecb780c010fb6f06baef5",
+    "title": {
+      "en": "DigiZag CRM",
+      "ar": "ديجيزاغ لإدارة العملاء"
+    },
+    "alt": {
+      "en": "A demo lead pipeline and client performance chart in DigiZag CRM.",
+      "ar": "رسم أداء العملاء وإحصاءات المبيعات ببيانات تجريبية في ديجيزاغ."
+    },
+    "layout": "detail",
+    "sources": [
+      {
+        "key": "digizag-crm",
+        "route": "/portfolio-demo",
+        "fixture": "crm.mjs",
+        "ready": "Olive Studio",
+        "crop": [
+          0.04,
+          0.02,
+          0.92,
+          0.72
+        ]
+      }
+    ]
+  },
+  {
+    "id": "checkmate",
+    "repo": "anashamad9/Checkmate-ed",
+    "revision": "f08c1e88ed7bfff741badc404385736eaaa81651",
+    "title": {
+      "en": "Checkmate Education",
+      "ar": "تشك ميت للتعليم"
+    },
+    "alt": {
+      "en": "Checkmate’s Arabic learning platform.",
+      "ar": "واجهة منصة تشك ميت التعليمية بالعربية."
+    },
+    "layout": "angle",
+    "sources": [
+      {
+        "key": "checkmate",
+        "route": "/"
+      }
+    ]
+  },
+  {
+    "id": "anasing",
+    "repo": "anashamad9/amassing",
+    "revision": "873aaaa8c846bcb4828c8c03a9c51b903a0a5809",
+    "title": {
+      "en": "Anasing",
+      "ar": "أناسينغ"
+    },
+    "alt": {
+      "en": "Anasing’s bilingual macOS file actions and tools.",
+      "ar": "شريط إجراءات الملفات وأدواتها في أناسينغ على ماك."
+    },
+    "layout": "strips",
+    "sources": [
+      {
+        "key": "anasing-actions",
+        "file": "docs/images/actions.png"
+      },
+      {
+        "key": "anasing-tools",
+        "file": "docs/images/tools.png"
+      }
+    ]
+  },
+  {
+    "id": "arabic-ui",
+    "repo": "anashamad9/arabic-ui",
+    "revision": "037887b2fd36a83282a49b9f66c3067a8cafbbae",
+    "title": {
+      "en": "COSS UI/Arabic",
+      "ar": "مكتبة COSS UI العربية"
+    },
+    "alt": {
+      "en": "Component studies from the Arabic UI library.",
+      "ar": "معاينات لعناصر من مكتبة الواجهة العربية."
+    },
+    "layout": "tiles",
+    "sources": [
+      {
+        "key": "arabic-upload",
+        "route": "/ui/portfolio-demo",
+        "selector": "#project",
+        "ready": "إنشاء مشروع",
+        "dark": true,
+        "transparent": true,
+        "density": 4
+      },
+      {
+        "key": "arabic-calendar",
+        "route": "/ui/portfolio-demo",
+        "selector": "#calendar",
+        "ready": "إنشاء مشروع",
+        "fixedDate": "2026-12-06T12:00:00Z",
+        "dark": true,
+        "transparent": true,
+        "density": 4
+      },
+      {
+        "key": "arabic-toast",
+        "route": "/ui/portfolio-demo",
+        "selector": "#alert",
+        "ready": "إنشاء مشروع",
+        "dark": true,
+        "transparent": true,
+        "density": 4
+      }
+    ]
+  },
+  {
+    "id": "randa",
+    "repo": "anashamad9/Randa-platfrom",
+    "revision": "2af5f7684d7659a373d4c8b29f8e533790954c9a",
+    "title": {
+      "en": "Randa Academy",
+      "ar": "أكاديمية رندا"
+    },
+    "alt": {
+      "en": "The introduction and invitation from Randa Academy’s matchmaking form.",
+      "ar": "مقدمة نموذج التعارف ودعوة المشاركة في أكاديمية رندا."
+    },
+    "layout": "detail",
+    "sources": [
+      {
+        "key": "randa",
+        "route": "/form",
+        "fixture": "randa.mjs",
+        "ready": "Discovery Session",
+        "crop": [
+          0,
+          0,
+          1,
+          0.54
+        ]
+      }
+    ]
+  },
+  {
+    "id": "qasmiyah",
+    "repo": "anashamad9/Qasmiyah",
+    "revision": "41dab4149a893d27c8e9c446118dea53e83cc388",
+    "title": {
+      "en": "SGC Digital Twin",
+      "ar": "التوأم الرقمي للاتصال الحكومي"
+    },
+    "alt": {
+      "en": "Arabic executive dashboard for a simulated communications campaign.",
+      "ar": "لوحة تنفيذية بالعربية لمحاكاة حملة اتصال."
+    },
+    "layout": "isometric",
+    "sources": [
+      {
+        "key": "qasmiyah",
+        "route": "/app",
+        "fixture": "qasmiyah.mjs",
+        "ready": "السجلات المحللة",
+        "settle": 2200,
+        "crop": [
+          0.009,
+          0.084,
+          0.779,
+          0.42
+        ]
+      }
+    ]
+  },
+  {
+    "id": "baz",
+    "repo": "anashamad9/Baz-Intelligence-website",
+    "revision": "549527496848e8c3d45969519023910ca58d8cc4",
+    "title": {
+      "en": "Atmet Technologies",
+      "ar": "أتمت للتقنيات"
+    },
+    "alt": {
+      "en": "The AI research lab’s public website.",
+      "ar": "واجهة الموقع التعريفي لمختبر أبحاث الذكاء الاصطناعي."
+    },
+    "layout": "detail",
+    "sources": [
+      {
+        "key": "baz",
+        "route": "/en/what-we-do",
+        "selector": "section article",
+        "settle": 900
+      }
+    ]
+  },
+  {
+    "id": "cybercultx",
+    "repo": "anashamad9/SC-y",
+    "revision": "f314f611a4965b7c3380518d825e649b66f1c502",
+    "title": {
+      "en": "CyberCultX",
+      "ar": "سايبر كلت إكس"
+    },
+    "alt": {
+      "en": "The public human-risk and security awareness platform homepage.",
+      "ar": "واجهة منصة التوعية الأمنية ومخاطر العامل البشري."
+    },
+    "layout": "angle",
+    "sources": [
+      {
+        "key": "cybercultx",
+        "route": "/",
+        "ready": "Measurable"
+      }
+    ]
+  },
+  {
+    "id": "deqah",
+    "repo": "anashamad9/al-deqah",
+    "revision": "01e7943acb1048017a5a1687e1a8d89898f4b9c1",
+    "title": {
+      "en": "Al Deqah",
+      "ar": "الدقة"
+    },
+    "alt": {
+      "en": "Al Deqah’s services website.",
+      "ar": "واجهة موقع الدقة للخدمات."
+    },
+    "layout": "window",
+    "sources": [
+      {
+        "key": "deqah",
+        "route": "/",
+        "ready": "Empowering the"
+      }
+    ]
+  },
+  {
+    "id": "lumn",
+    "repo": "anashamad9/LumnAI",
+    "revision": "17e2408311044b9e293601fd251067b2fc29df10",
+    "title": {
+      "en": "Lumn AI",
+      "ar": "لومن للذكاء الاصطناعي"
+    },
+    "alt": {
+      "en": "A service card from LumnAI’s Arabic enterprise security and XR site.",
+      "ar": "بطاقة خدمة من موقع لومن لأمن الذكاء الاصطناعي والواقع الممتد."
+    },
+    "layout": "spotlight",
+    "sources": [
+      {
+        "key": "lumn",
+        "route": "/",
+        "selector": "#services [data-slot=\"card\"]:nth-child(2)",
+        "ready": "برامج تقنيات الواقع الممتد"
+      }
+    ]
+  },
+  {
+    "id": "lexi",
+    "repo": "anashamad9/Lexi-tech",
+    "revision": "e8d81565b10ccc2e80287194d652cc2292318b6d",
+    "title": {
+      "en": "LexiTech",
+      "ar": "ليكسي تك"
+    },
+    "alt": {
+      "en": "LexiTech’s legal technology website.",
+      "ar": "موقع ليكسي تك للتقنيات القانونية."
+    },
+    "layout": "window",
+    "sources": [
+      {
+        "key": "lexi",
+        "route": "/",
+        "ready": "Legal Intelligence"
+      }
+    ]
+  },
+  {
+    "id": "atmet-waitlist",
+    "repo": "anashamad9/Atmetwaitlist",
+    "revision": "8a1f25333cb404a29db8b9cb0878da27874ecf78",
+    "title": {
+      "en": "Atmet Waitlist",
+      "ar": "قائمة انتظار أتمت"
+    },
+    "alt": {
+      "en": "Atmet’s early-access signup experience.",
+      "ar": "واجهة التسجيل للوصول المبكر إلى أتمت."
+    },
+    "layout": "window",
+    "sources": [
+      {
+        "key": "atmet-waitlist",
+        "route": "/",
+        "ready": "Atmet Labs"
+      }
+    ]
+  },
+  {
+    "id": "noise",
+    "repo": "anashamad9/AI-noise-Reducer",
+    "revision": "aa150d71adc6695fb1256840f0066689f103b1de",
+    "title": {
+      "en": "AI Noise Reducer",
+      "ar": "مصفّي التنبيهات"
+    },
+    "alt": {
+      "en": "Notification priority and transaction metrics from a synthetic CSV.",
+      "ar": "أولويات التنبيهات ومؤشرات المعاملات من ملف بيانات تجريبي."
+    },
+    "layout": "detail",
+    "sources": [
+      {
+        "key": "noise",
+        "route": "/",
+        "fixture": "noise.mjs",
+        "ready": "Total notifications",
+        "crop": [
+          0.242,
+          0.055,
+          0.755,
+          0.737
+        ]
+      }
+    ]
+  },
+  {
+    "id": "onqoud-app",
+    "repo": "anashamad9/oq",
+    "title": {
+      "en": "Onqoud",
+      "ar": "عنقود"
+    },
+    "alt": {
+      "en": "Onqoud’s intelligence workspace for restaurants.",
+      "ar": "مساحة عنقود الذكية للمطاعم."
+    },
+    "layout": "window",
+    "sources": []
+  },
+  {
+    "id": "mehna",
+    "repo": "anashamad9/Mehna",
+    "title": {
+      "en": "Mehna",
+      "ar": "مهنة"
+    },
+    "alt": {
+      "en": "Mehna’s AI job search.",
+      "ar": "بحث مهنة عن الوظائف بالذكاء الاصطناعي."
+    },
+    "layout": "window",
+    "sources": []
+  }
+]

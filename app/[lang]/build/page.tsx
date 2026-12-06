@@ -1,5 +1,7 @@
 import type { Metadata } from "next"
 import { notFound } from "next/navigation"
+import gallery from "@/harness/gallery.json"
+import projects from "@/harness/projects.json"
 import { JsonLd } from "@/components/json-ld"
 import { isLocale, type Locale } from "@/i18n-config"
 import { getDictionary } from "@/lib/dictionaries"
@@ -171,35 +173,14 @@ export default async function BuildPage({ params }: { params: Promise<{ lang: st
             description: "Turned a repetitive operational process into an automated system that saved one client more than four hours every day.",
           },
         ]
-  const galleryImages = [
-    ["ezgif-8c16a00faa31ff7f.mp4", "Fieldnote", "مفكرة الميدان"],
-    ["Group 195.png", "Atlas Studio", "استوديو أطلس"],
-    ["Group 196.png", "Signal Desk", "مكتب الإشارات"],
-    ["Group 197.png", "Harbor Metrics", "مؤشرات المرفأ"],
-    ["Group 198.png", "Course Lane", "مسار التعلّم"],
-    ["Group 199.png", "Ledger Room", "دفتر العمليات"],
-    ["ezgif-83e41f1bc1b5ca40.mp4", "Stilltime", "وقت هادئ"],
-    ["Group 200.png", "Nightshift Console", "لوحة المناوبة"],
-    ["Group 201.png", "Formline", "مسار النماذج"],
-    ["Group 202.png", "Queueboard", "لوحة الانتظار"],
-    ["ee33.png", "Golden Hour", "الساعة الذهبية"],
-    ["Group 204.png", "Relay Studio", "استوديو رِلاي"],
-    ["Group 205.png", "Maple Workspace", "مساحة مابل"],
-    ["Group 206.png", "Northstar Labs", "مختبر النجم القطبي"],
-    ["Group 207.png", "Clearpath", "مسار واضح"],
-    ["Group 208.png", "Cornerstone", "حجر الأساس"],
-  ].map(([filename, enTitle, arTitle]) => {
-    const isVideo = filename.endsWith(".mp4")
-    const src = `/mew%20images/${encodeURIComponent(filename)}`
-    const title = lang === "ar" ? arTitle : enTitle
-
+  const galleryImages = gallery.map((shot) => {
+    const project = projects.find((item) => item.id === shot.project)
+    if (!project) throw new Error(`Unknown project for gallery image ${shot.id}`)
     return {
-      src,
-      title,
-      alt: lang === "ar"
-        ? `${isVideo ? "فيديو" : "صورة"} لمشروع ${title}`
-        : `${title} ${isVideo ? "video" : "image"}`,
-      poster: isVideo ? src.replace(/\.mp4$/, ".webp") : undefined,
+      src: `/projects/${shot.id}.webp`,
+      thumbnail: `/projects/${shot.id}-thumb.webp`,
+      title: project.title[lang],
+      alt: `${project.title[lang]} — ${shot.label[lang]}`,
     }
   })
 

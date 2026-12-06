@@ -1,0 +1,11 @@
+import ProjectCard from "@/registry/default/particles/p-card-1"
+import Calendar from "@/registry/default/particles/p-calendar-1"
+import Alert from "@/registry/default/particles/p-alert-1"
+
+export default function PortfolioDemo() {
+  return <main dir="rtl" style={{ padding: 32, display: "grid", gap: 16, justifyContent: "start" }}>
+    <div id="project"><ProjectCard /></div>
+    <div id="calendar" style={{ width: "max-content", padding: 8, borderRadius: 16, background: "var(--background)" }}><Calendar /></div>
+    <div id="alert" style={{ width: 320 }}><Alert /></div>
+  </main>
+}
