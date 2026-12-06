@@ -68,18 +68,11 @@
     -moz-osx-font-smoothing: grayscale;
   }
 
-  html,
-  body {
-    scrollbar-width: none;
-    -ms-overflow-style: none;
+  :focus-visible {
+    outline: 2px solid hsl(var(--ring));
+    outline-offset: 3px;
   }
 
-  html::-webkit-scrollbar,
-  body::-webkit-scrollbar {
-    display: none;
-    width: 0;
-    height: 0;
-  }
 }
 
 @layer utilities {
@@ -96,20 +89,9 @@
   -webkit-tap-highlight-color: transparent;
 }
 
-/* Force load Arabic fonts */
-@import url("https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=swap");
-@import url("https://fonts.googleapis.com/css2?family=Noto+Sans+Arabic:wght@300;400;500;600;700&display=swap");
-
-/* Arabic font loading and rendering improvements */
 .font-arabic {
-  font-family: var(--font-ibm-plex-sans-arabic), "IBM Plex Sans Arabic", "Noto Sans Arabic", "Cairo", "Amiri",
-    "Arial Unicode MS", "Tahoma", "DejaVu Sans", sans-serif !important;
-  font-feature-settings: "kern" 1, "liga" 1, "calt" 1;
-  text-rendering: optimizeLegibility;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-  direction: rtl;
-  text-align: right;
+  font-family: var(--font-ibm-plex-sans-arabic), "IBM Plex Sans Arabic", "Noto Sans Arabic", Tahoma, sans-serif;
+  line-height: 1.7;
 }
 
 html[data-theme-switching="true"] .avatar-flip-card {
@@ -123,60 +105,9 @@ html[data-theme-switching="true"] .avatar-flip-card > img:last-child {
   visibility: hidden !important;
 }
 
-/* Escape the narrow text card before centering the wider portfolio gallery.
-   The wrapper is a flex child, so self-center is needed to override RTL's
-   default right-edge cross-axis alignment. */
-.portfolio-gallery-bleed {
-  width: 100vw;
-}
-
-/* Ensure Arabic text displays correctly */
-[dir="rtl"] {
-  font-family: "IBM Plex Sans Arabic", "Noto Sans Arabic", "Cairo", "Amiri", "Arial Unicode MS", "Tahoma", "DejaVu Sans",
-    sans-serif !important;
-  line-height: 1.7;
-  letter-spacing: 0.01em;
-}
-
-/* Force Arabic font on specific elements */
-[dir="rtl"] h1,
-[dir="rtl"] h2,
-[dir="rtl"] h3,
-[dir="rtl"] h4,
-[dir="rtl"] h5,
-[dir="rtl"] h6,
-[dir="rtl"] p,
-[dir="rtl"] span,
-[dir="rtl"] div,
-[dir="rtl"] button {
-  font-family: "IBM Plex Sans Arabic", "Noto Sans Arabic", "Cairo", "Amiri", "Arial Unicode MS", "Tahoma", "DejaVu Sans",
-    sans-serif !important;
-}
-
-/* Better Arabic font weight rendering */
-[dir="rtl"] .font-medium {
-  font-weight: 500;
-}
-
-[dir="rtl"] .font-semibold {
-  font-weight: 600;
-}
-
-[dir="rtl"] .font-bold {
-  font-weight: 700;
-}
-
-.font-thmanyah,
-[dir="rtl"] .font-thmanyah {
-  font-family: "Thmanyah Sans", "IBM Plex Sans Arabic", sans-serif !important;
+.font-thmanyah {
+  font-family: "Thmanyah Sans", var(--font-ibm-plex-sans-arabic), sans-serif;
   font-weight: 500;
   font-feature-settings: "swsh" 1;
   letter-spacing: 0;
-}
-
-/* Fallback for when Google Fonts fail to load */
-@font-face {
-  font-family: "Arabic Fallback";
-  src: local("Tahoma"), local("Arial Unicode MS"), local("DejaVu Sans");
-  unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+FB50-FDFF, U+FE70-FEFF;
 }

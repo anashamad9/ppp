@@ -1,16 +1,27 @@
 import type { Metadata } from "next"
+import { notFound } from "next/navigation"
 import { BadgePage } from "@/components/card/badge-page"
+import { isLocale } from "@/i18n-config"
+import { pageMetadata } from "@/lib/seo"
+import { personalUrl, personalUrls } from "@/lib/site"
 
 export async function generateMetadata({ params }: { params: Promise<{ lang: string }> }): Promise<Metadata> {
   const { lang } = await params
-  return {
-    title: "Anas Hamad | Digital Card",
-    description: "Meet Anas Hamad, AI & Machine Learning Engineer in Amman, Jordan. An interactive digital business card.",
-    alternates: { canonical: `/${lang}/card`, languages: { en: "/en/card", ar: "/ar/card" } },
-  }
+  if (!isLocale(lang)) notFound()
+  const isArabic = lang === "ar"
+  return pageMetadata({
+    lang,
+    title: isArabic ? "أنس حمد | بطاقة التواصل" : "Anas Hamad | Digital Card",
+    description: isArabic
+      ? "بطاقة التواصل مع أنس حمد، مهندس ذكاء اصطناعي وتعلّم آلة في عمّان، الأردن."
+      : "Contact Anas Hamad, AI and machine learning engineer in Amman, Jordan.",
+    url: personalUrl(lang, "/card"),
+    languages: personalUrls("/card"),
+  })
 }
 
 export default async function CardPage({ params }: { params: Promise<{ lang: string }> }) {
   const { lang } = await params
-  return <BadgePage lang={lang === "ar" ? "ar" : "en"} />
+  if (!isLocale(lang)) notFound()
+  return <BadgePage lang={lang} />
 }

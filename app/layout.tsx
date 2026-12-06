@@ -1,15 +1,30 @@
 import type React from "react"
 import type { Metadata, Viewport } from "next"
+import { IBM_Plex_Sans_Arabic, Inter } from "next/font/google"
 import "./globals.css"
 import { SITE_DESCRIPTION_EN, SITE_TITLE_EN, SITE_URL } from "@/lib/site"
+
+const inter = Inter({ subsets: ["latin"], display: "swap", variable: "--font-inter" })
+
+const ibmPlexSansArabic = IBM_Plex_Sans_Arabic({
+  subsets: ["arabic"],
+  weight: ["300", "400", "500", "600", "700"],
+  display: "swap",
+  variable: "--font-ibm-plex-sans-arabic",
+  preload: false,
+  fallback: ["Noto Sans Arabic", "Arial Unicode MS", "Tahoma", "sans-serif"],
+})
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: SITE_TITLE_EN,
   description: SITE_DESCRIPTION_EN,
-  generator: "v0.dev",
+  verification: {
+    google: process.env.GOOGLE_SITE_VERIFICATION,
+    other: process.env.BING_SITE_VERIFICATION ? { "msvalidate.01": process.env.BING_SITE_VERIFICATION } : undefined,
+  },
   robots: {
-    index: true,
+    index: process.env.VERCEL_ENV !== "preview",
     follow: true,
   },
   icons: {
@@ -47,7 +62,7 @@ export default function RootLayout({
   children: React.ReactNode
 }>) {
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang="en" className={`${inter.variable} ${ibmPlexSansArabic.variable}`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: ammanThemeScript }} />
       </head>

@@ -20,6 +20,7 @@ export default function BadgeScene() {
       <div className="flex h-full w-full ">
         <Canvas
           camera={{ position: [0, 0, 13], fov: 25 }}
+          dpr={[1, 1.75]}
           style={{ backgroundColor: "transparent" }}
         >
           <ambientLight intensity={Math.PI} />

@@ -47,8 +47,9 @@ module.exports = {
       fontFamily: {
         sans: ["var(--font-inter)", "Inter", "system-ui", "Avenir", "Helvetica", "Arial", "sans-serif"],
         mono: [
-          "var(--font-inter)",
-          "Inter",
+          "ui-monospace",
+          "SFMono-Regular",
+          "Menlo",
           "Consolas",
           "Monaco",
           "Lucida Console",

@@ -1,30 +1,19 @@
-const vercelPreviewUrl =
-  process.env.VERCEL_ENV === "preview" && process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : ""
+import type { Locale } from "@/i18n-config"
 
-const inferredSiteUrlRaw =
-  vercelPreviewUrl ||
-  process.env.NEXT_PUBLIC_SITE_URL ||
-  (process.env.VERCEL_ENV === "production" ? "https://anashamad.com" : "") ||
-  process.env.VERCEL_PROJECT_PRODUCTION_URL ||
-  (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : "") ||
-  "https://anashamad.com"
-
-const normalizeSiteUrl = (value: string) => {
-  const trimmed = value.trim()
-  const withProtocol = /^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`
-  return withProtocol.replace(/\/$/, "")
-}
-
-export const SITE_URL = normalizeSiteUrl(inferredSiteUrlRaw)
+export const SITE_URL = "https://www.anashamad.com"
+export const BUILD_HOST = "build.anashamad.com"
+export const BUILD_SITE_URL = `https://${BUILD_HOST}`
+export const BUILD_URLS = { en: `${BUILD_SITE_URL}/en`, ar: `${BUILD_SITE_URL}/` }
+export const CV_PATHS = { en: "/cv", ar: "/ar/cv" }
 export const SITE_EMAIL = "hi@anashamad.com"
 
 export const SITE_NAME = "Anas Hamad"
-export const SITE_TITLE_EN = "Anas Hamad | AI & Machine Learning Engineer"
-export const SITE_TITLE_AR = "أنس حمد | مهندس ذكاء اصطناعي وتعلم آلة"
+export const SITE_TITLE_EN = "Anas Hamad | AI & Machine Learning Engineer in Jordan"
+export const SITE_TITLE_AR = "أنس حمد | مهندس ذكاء اصطناعي وتعلّم آلي في الأردن"
 export const SITE_DESCRIPTION_EN =
-  "Hi, I'm Anas. An AI/ML engineer and product developer working at Digizag and building Atmet. I also write about AI and products."
+  "Anas Hamad is an AI and machine learning engineer in Amman, Jordan. Explore his work on Arabic language models, AI agents, automation, and software products."
 export const SITE_DESCRIPTION_AR =
-  "هلا، أنا أنس. مهندس AI/ML ومطوّر منتجات تقنية. أعمل في ديجيزاج وأبني أتمت، وأكتب عن الذكاء الاصطناعي والمنتجات."
+  "أنس حمد مهندس ذكاء اصطناعي وتعلّم آلي في عمّان، الأردن. اطّلع على أعماله في نماذج اللغة العربية، ووكلاء الذكاء الاصطناعي، والأتمتة وتطوير البرمجيات."
 
 export const PERSON_NAME_EN = "Anas Hamad"
 export const PERSON_NAME_AR = "أنس حمد"
@@ -32,4 +21,12 @@ export const PERSON_NAME_AR_STYLED = "انــــــس حمد"
 // The kashidas select Thmanyah Sans's elongated medial meem.
 export const BUILD_PERSON_NAME_AR = "أنس حمــــد"
 
-export const absUrl = (path = "") => `${SITE_URL}${path.startsWith("/") ? path : `/${path}`}`
+export const profileUrls = {
+  linkedin: "https://www.linkedin.com/in/anas-hamad1909",
+  github: "https://github.com/anashamad9",
+  huggingFace: "https://huggingface.co/anashamad",
+  x: "https://x.com/buildanas",
+}
+
+export const personalUrl = (lang: Locale, path = "") => `${SITE_URL}/${lang}${path}`
+export const personalUrls = (path = "") => ({ en: personalUrl("en", path), ar: personalUrl("ar", path) })

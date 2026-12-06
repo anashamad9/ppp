@@ -1,93 +1,71 @@
 import { NextResponse } from "next/server"
 import type { NextRequest } from "next/server"
-import { i18n } from "./i18n-config"
+import { i18n, isLocale } from "./i18n-config"
+import { BUILD_HOST, BUILD_URLS, CV_PATHS, SITE_URL } from "./lib/site"
 
-function isStaticAsset(pathname: string) {
-  return (
-    pathname.startsWith("/_next") ||
-    pathname.startsWith("/api") ||
-    pathname === "/favicon.ico" ||
-    pathname === "/robots.txt" ||
-    pathname === "/sitemap.xml" ||
-    pathname.startsWith("/images/") ||
-    pathname.includes(".")
-  )
-}
-
-function getLocale(request: NextRequest): string {
-  const acceptLanguage = request.headers.get("accept-language")?.toLowerCase() ?? ""
-  return acceptLanguage.includes("ar") ? "ar" : i18n.defaultLocale
+function redirectTo(request: NextRequest, url: string, status: 307 | 308 = 308) {
+  const destination = new URL(url, request.url)
+  destination.search = request.nextUrl.search
+  return NextResponse.redirect(destination, status)
 }
 
 export function middleware(request: NextRequest) {
-  const hostname = request.headers.get("host")?.split(":")[0] ?? request.nextUrl.hostname
-  const pathname = request.nextUrl.pathname
-  const isBuildHost = hostname === "build.anashamad.com"
+  const hostname = (request.headers.get("host")?.split(":")[0] ?? request.nextUrl.hostname).toLowerCase()
+  const { pathname } = request.nextUrl
+  const isBuildHost = hostname === BUILD_HOST
   const [firstSegment, secondSegment] = pathname.split("/").filter(Boolean)
-  const requestedLocale = i18n.locales.find((locale) => firstSegment === locale)
-  const section = requestedLocale ? secondSegment : firstSegment
-  const buildDefaultLocale = "ar"
+  const locale = isLocale(firstSegment) ? firstSegment : undefined
+  const section = locale ? secondSegment : firstSegment
 
-  const isCv = pathname === "/cv" || pathname === "/en/cv" || pathname === "/ar/cv"
-  if (isCv) {
-    if (isBuildHost || pathname === "/en/cv") {
-      const destination = isBuildHost ? new URL("https://anashamad.com") : request.nextUrl.clone()
-      destination.pathname = pathname === "/ar/cv" ? "/ar/cv" : "/cv"
-      destination.search = request.nextUrl.search
-      return NextResponse.redirect(destination, 308)
-    }
+  if (hostname === "anashamad.com") return redirectTo(request, `${SITE_URL}${pathname}`)
+
+  if (pathname === "/cv" || pathname === "/en/cv" || pathname === "/ar/cv") {
+    const cvPath = CV_PATHS[locale === "ar" ? "ar" : "en"]
+    if (isBuildHost) return redirectTo(request, `${SITE_URL}${cvPath}`)
+    if (pathname !== cvPath) return redirectTo(request, cvPath)
     return NextResponse.next()
   }
 
-  // Keep articles and their legacy portfolio listings on the personal site.
-  const isArticleSource = pathname.endsWith(".md")
-  const needsLocale = !isArticleSource && (section === "articles" || section === "resume")
-  if (isBuildHost && (needsLocale || isArticleSource || pathname === "/old-homepage")) {
-    const destination = new URL("https://anashamad.com")
-    destination.pathname = needsLocale && !requestedLocale ? `/${buildDefaultLocale}${pathname}` : pathname
-    destination.search = request.nextUrl.search
-    return NextResponse.redirect(destination, 308)
-  }
-
-  if (isStaticAsset(pathname) || pathname === "/old-homepage") {
-    return NextResponse.next()
-  }
-
-  // Subdomain: build.anashamad.com → rewrite to the build page.
   if (isBuildHost) {
-    if (requestedLocale) {
-      if (pathname === `/${requestedLocale}` || pathname === `/${requestedLocale}/`) {
-        return NextResponse.rewrite(new URL(`/${requestedLocale}/build`, request.url))
-      }
-
-      return NextResponse.next()
+    if (section === "articles" || section === "resume" || section === "card") {
+      return redirectTo(request, `${SITE_URL}${locale ? pathname : `/ar${pathname}`}`)
     }
-
-    if (pathname === "/") {
-      return NextResponse.rewrite(new URL(`/${buildDefaultLocale}/build`, request.url))
+    if (pathname === "/old-homepage" || pathname.endsWith(".md")) {
+      return redirectTo(request, `${SITE_URL}${pathname}`)
     }
-
-    return NextResponse.rewrite(new URL(`/${buildDefaultLocale}${pathname}`, request.url))
+    if (pathname === "/ar" || pathname === "/build" || (locale && pathname === `/${locale}/build`)) {
+      return redirectTo(request, BUILD_URLS[locale ?? "ar"])
+    }
+    if (pathname === "/" || pathname === "/en") {
+      const destination = request.nextUrl.clone()
+      destination.pathname = pathname === "/" ? "/ar/build" : "/en/build"
+      return NextResponse.rewrite(destination)
+    }
+    return NextResponse.next()
   }
 
-  // If it's the root path, redirect to /en
-  if (pathname === "/") {
-    return NextResponse.redirect(new URL("/en", request.url))
+  const isPersonalHost = hostname === new URL(SITE_URL).hostname
+  if (isPersonalHost && (pathname === "/build" || (locale && pathname === `/${locale}/build`))) {
+    return redirectTo(request, BUILD_URLS[locale ?? "ar"])
   }
 
-  const pathnameIsMissingLocale = i18n.locales.every(
-    (locale) => !pathname.startsWith(`/${locale}/`) && pathname !== `/${locale}`,
-  )
-
-  // Redirect if there is no locale
-  if (pathnameIsMissingLocale) {
-    const locale = getLocale(request)
-    return NextResponse.redirect(new URL(`/${locale}${pathname}`, request.url))
+  if (pathname === "/") return redirectTo(request, "/en")
+  if (pathname.endsWith(".md")) {
+    const response = NextResponse.next()
+    response.headers.set("X-Robots-Tag", "noindex")
+    return response
   }
+  if (pathname.includes(".") || pathname === "/old-homepage" || locale) return NextResponse.next()
+
+  if (section === "articles" || section === "resume" || section === "card" || section === "build") {
+    const acceptLanguage = request.headers.get("accept-language")?.toLowerCase() ?? ""
+    const preferredLocale = acceptLanguage.includes("ar") ? "ar" : i18n.defaultLocale
+    return redirectTo(request, `/${preferredLocale}${pathname}`, 307)
+  }
+
+  return NextResponse.next()
 }
 
 export const config = {
-  matcher: [
-    "/((?!api|_next/static|_next/image|favicon.ico|robots.txt|sitemap.xml).*)",
-  ],
+  matcher: ["/((?!api|_next/static|_next/image|favicon.ico|robots.txt|sitemap.xml|llms.txt).*)"],
 }

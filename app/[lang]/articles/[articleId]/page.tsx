@@ -1,136 +1,100 @@
 import type { Metadata } from "next"
-import type { Locale } from "@/i18n-config"
-import { getDictionary } from "@/lib/dictionaries"
-import ArticleDetailClient from "../article-detail-client"
 import { notFound } from "next/navigation"
-import { PERSON_NAME_EN, SITE_DESCRIPTION_AR, SITE_DESCRIPTION_EN, SITE_TITLE_AR, SITE_TITLE_EN } from "@/lib/site"
-import { getRequestSiteUrl } from "@/lib/site-url.server"
+import { JsonLd } from "@/components/json-ld"
+import { isLocale } from "@/i18n-config"
+import { articleAlternates, articlePublishedDate, enabledArticleIds } from "@/lib/article-catalog"
 import { getArticleDescription, getArticleImagePath } from "@/lib/article-preview"
+import { getDictionary } from "@/lib/dictionaries"
+import { pageMetadata, personId, personSchema } from "@/lib/seo"
+import { PERSON_NAME_AR, PERSON_NAME_EN, SITE_URL, personalUrl } from "@/lib/site"
+import ArticleDetailClient from "../article-detail-client"
 
 type ArticleParams = {
-  params: Promise<{
-    lang: string
-    articleId: string
-  }>
+  params: Promise<{ lang: string; articleId: string }>
 }
 
-const toIsoDate = (value: string | undefined) => {
-  if (!value) {
-    return undefined
-  }
+export const dynamicParams = false
 
-  const parsed = new Date(value)
-  return Number.isNaN(parsed.getTime()) ? undefined : parsed.toISOString()
+export function generateStaticParams({ params }: { params: { lang: string } }) {
+  return isLocale(params.lang) ? enabledArticleIds(params.lang).map((id) => ({ articleId: String(id) })) : []
+}
+
+async function loadArticle(params: ArticleParams["params"]) {
+  const { lang, articleId } = await params
+  if (!isLocale(lang)) notFound()
+  const dict = await getDictionary(lang)
+  const article = dict.articles.find((item) => item.enabled && String(item.id) === articleId)
+  if (!article) notFound()
+  return { lang, article, dict }
 }
 
 export async function generateMetadata({ params }: ArticleParams): Promise<Metadata> {
-  const { lang: langParam, articleId } = await params
-  const lang = langParam as Locale
-  const siteUrl = await getRequestSiteUrl()
-  const dict = await getDictionary(lang)
-  const article = dict.articles.find((item) => item.enabled && String(item.id) === articleId)
-  const isArabic = lang === "ar"
-
-  if (!article) {
-    return {
-      title: isArabic ? SITE_TITLE_AR : SITE_TITLE_EN,
-      description: isArabic ? SITE_DESCRIPTION_AR : SITE_DESCRIPTION_EN,
-      robots: { index: false, follow: true },
-    }
-  }
-
-  const previewImageUrl = `${siteUrl}${getArticleImagePath(lang, article.id, "png")}`
-  const description = getArticleDescription(article)
-  const canonicalPath = `/${lang}/articles/${articleId}`
-  const publishedTime = toIsoDate(article.date)
+  const { lang, article } = await loadArticle(params)
+  const publishedDate = articlePublishedDate(article.id)
+  const name = lang === "ar" ? PERSON_NAME_AR : PERSON_NAME_EN
+  const metadata = pageMetadata({
+    lang,
+    title: `${article.topic} | ${name}`,
+    description: getArticleDescription(article),
+    url: personalUrl(lang, `/articles/${article.id}`),
+    languages: articleAlternates(article.id),
+    image: {
+      url: SITE_URL + getArticleImagePath(lang, article.id, "png"),
+      width: 1200,
+      height: 630,
+      type: "image/png",
+      alt: article.topic,
+    },
+  })
 
   return {
-    title: `${article.topic} | ${isArabic ? "المقالات" : "Articles"} | Anas Hamad`,
-    description,
-    authors: [{ name: PERSON_NAME_EN, url: siteUrl }],
-    creator: PERSON_NAME_EN,
-    publisher: PERSON_NAME_EN,
-    robots: {
-      index: true,
-      follow: true,
-    },
+    ...metadata,
+    authors: [{ name, url: personalUrl(lang) }],
     openGraph: {
+      ...metadata.openGraph,
       type: "article",
-      url: `${siteUrl}${canonicalPath}`,
       title: article.topic,
-      description,
-      siteName: "Anas Hamad",
-      locale: isArabic ? "ar_JO" : "en_US",
-      publishedTime,
-      authors: [PERSON_NAME_EN],
-      images: [
-        {
-          url: previewImageUrl,
-          width: 1200,
-          height: 630,
-          type: "image/png",
-          alt: article.topic,
-        },
-      ],
-    },
-    twitter: {
-      card: "summary_large_image",
-      title: article.topic,
-      description,
-      images: [previewImageUrl],
-    },
-    alternates: {
-      canonical: canonicalPath,
-      languages: {
-        en: `/en/articles/${articleId}`,
-        ar: `/ar/articles/${articleId}`,
-      },
+      publishedTime: publishedDate,
+      authors: [personalUrl(lang)],
     },
   }
 }
 
 export default async function ArticlePage({ params }: ArticleParams) {
-  const { lang: langParam, articleId } = await params
-  const lang = langParam as Locale
-  const siteUrl = await getRequestSiteUrl()
-  const dict = await getDictionary(lang)
-  const article = dict.articles.find((item) => item.enabled && String(item.id) === articleId)
-  const isArabic = lang === "ar"
-
-  if (!article) {
-    notFound()
-  }
-
-  const relatedArticles = dict.articles
-    .filter((item) => item.enabled && item.id !== article.id)
-  const previewImage = getArticleImagePath(lang, article.id, "png")
-  const publishedDate = toIsoDate(article.date)
-  const articleJsonLd = {
-    "@context": "https://schema.org",
-    "@type": "Article",
-    headline: article.topic,
-    description: getArticleDescription(article),
-    image: `${siteUrl}${previewImage}`,
-    datePublished: publishedDate,
-    dateModified: publishedDate,
-    author: {
-      "@type": "Person",
-      name: PERSON_NAME_EN,
-      url: siteUrl,
-    },
-    publisher: {
-      "@type": "Person",
-      name: PERSON_NAME_EN,
-      url: siteUrl,
-    },
-    mainEntityOfPage: `${siteUrl}/${lang}/articles/${articleId}`,
-    inLanguage: isArabic ? "ar" : "en",
-  }
+  const { lang, article, dict } = await loadArticle(params)
+  const arabic = lang === "ar"
+  const relatedArticles = dict.articles.filter((item) => item.enabled && item.id !== article.id)
+  const url = personalUrl(lang, `/articles/${article.id}`)
+  const publishedDate = articlePublishedDate(article.id)
+  const previewImage = SITE_URL + getArticleImagePath(lang, article.id, "png")
 
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(articleJsonLd) }} />
-      <ArticleDetailClient lang={lang} article={article} relatedArticles={relatedArticles} />
+      <JsonLd data={{ "@graph": [
+        personSchema(lang),
+        {
+          "@type": "Article",
+          "@id": `${url}#article`,
+          url,
+          headline: article.topic,
+          description: getArticleDescription(article),
+          mainEntityOfPage: { "@type": "WebPage", "@id": url },
+          image: previewImage,
+          datePublished: publishedDate,
+          author: { "@id": personId },
+          publisher: { "@id": personId },
+          inLanguage: lang,
+        },
+        {
+          "@type": "BreadcrumbList",
+          itemListElement: [
+            { "@type": "ListItem", position: 1, name: arabic ? PERSON_NAME_AR : PERSON_NAME_EN, item: personalUrl(lang) },
+            { "@type": "ListItem", position: 2, name: arabic ? "المقالات" : "Articles", item: personalUrl(lang, "/articles") },
+            { "@type": "ListItem", position: 3, name: article.topic, item: url },
+          ],
+        },
+      ] }} />
+      <ArticleDetailClient lang={lang} article={article} relatedArticles={relatedArticles} publishedDate={publishedDate} />
     </>
   )
 }

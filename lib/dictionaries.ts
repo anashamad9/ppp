@@ -1,7 +1,8 @@
 import "server-only"
 import { readFile } from "node:fs/promises"
 import path from "node:path"
-import type { Locale } from "@/i18n-config"
+import { notFound } from "next/navigation"
+import { isLocale, type Locale } from "@/i18n-config"
 
 const dictionaries = {
   en: () => import("@/dictionaries/en.json").then((module) => module.default),
@@ -82,6 +83,7 @@ function parseMarkdownFrontmatter(markdown: string): {
 }
 
 export const getDictionary = async (locale: Locale) => {
+  if (!isLocale(locale)) notFound()
   const baseDictionary = await dictionaries[locale]()
   const dictionary = structuredClone(baseDictionary) as typeof baseDictionary
   const fileMap = markdownArticleFiles[locale]

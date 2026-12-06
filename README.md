@@ -55,6 +55,25 @@ Your project is live at:
 
 **[https://vercel.com/anashamad9s-projects/v0-simple-portfolio](https://vercel.com/anashamad9s-projects/v0-simple-portfolio)**
 
+## Search indexing
+
+The personal site uses `www.anashamad.com`. The portfolio uses
+`build.anashamad.com/` in Arabic and `build.anashamad.com/en` in English.
+Each host serves its own sitemap and robots file. The sitemaps include the
+canonical public pages and their available language alternatives. The legacy
+résumé and old homepage stay accessible with `noindex`, while the English and
+Arabic CVs are listed in the sitemap.
+
+After a production deploy, submit the two sitemap URLs in verified Google
+Search Console and Bing Webmaster Tools properties. If verifying URL-prefix
+properties using HTML meta tags, set `GOOGLE_SITE_VERIFICATION` and
+`BING_SITE_VERIFICATION` to the dashboard-provided values in Vercel and deploy
+again. Inspect the English and Arabic homepages and portfolio URLs after
+submission to confirm their selected canonicals.
+
+An optional `/llms.txt` on each domain points readers to the public profile,
+portfolio, CV, and article indexes.
+
 ## Build your app
 
 Continue building your app on:

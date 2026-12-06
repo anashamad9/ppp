@@ -429,6 +429,7 @@ export const CodeBlockSelectItem = ({
 );
 
 export type CodeBlockCopyButtonProps = ComponentProps<typeof Button> & {
+  copiedLabel?: string;
   onCopy?: () => void;
   onError?: (error: Error) => void;
   timeout?: number;
@@ -439,6 +440,8 @@ export const CodeBlockCopyButton = ({
   onCopy,
   onError,
   timeout = 2000,
+  copiedLabel = 'Code copied',
+  'aria-label': label = 'Copy code',
   children,
   className,
   ...props
@@ -450,7 +453,7 @@ export const CodeBlockCopyButton = ({
   const copyToClipboard = () => {
     if (
       typeof window === 'undefined' ||
-      !navigator.clipboard.writeText ||
+      !navigator.clipboard?.writeText ||
       !code
     ) {
       return;
@@ -479,9 +482,10 @@ export const CodeBlockCopyButton = ({
       onClick={copyToClipboard}
       size="icon"
       variant="ghost"
+      aria-label={isCopied ? copiedLabel : label}
       {...props}
     >
-      {children ?? <Icon className="text-muted-foreground" size={14} />}
+      {children ?? <Icon size={14} aria-hidden="true" />}
     </Button>
   );
 };

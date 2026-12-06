@@ -1,13 +1,11 @@
 import type { MetadataRoute } from "next"
-import { SITE_URL } from "@/lib/site"
+import { BUILD_SITE_URL, SITE_URL } from "@/lib/site"
+import { isBuildSiteRequest } from "@/lib/site-url.server"
 
-export default function robots(): MetadataRoute.Robots {
+export default async function robots(): Promise<MetadataRoute.Robots> {
+  const origin = (await isBuildSiteRequest()) ? BUILD_SITE_URL : SITE_URL
   return {
-    rules: {
-      userAgent: "*",
-      allow: "/",
-    },
-    sitemap: `${SITE_URL}/sitemap.xml`,
-    host: SITE_URL,
+    rules: { userAgent: "*", allow: "/" },
+    sitemap: `${origin}/sitemap.xml`,
   }
 }

@@ -2,12 +2,13 @@
 
 import {HarnessArticleChart} from './harness-article-charts'
 
-import { isValidElement, useEffect, useState } from "react"
+import { isValidElement, useState } from "react"
 import Link from "next/link"
 import { Card, CardContent } from "@/components/ui/card"
 import { ArrowLeft, ArrowRight, Calendar, Clock, LoaderCircle, LockKeyhole } from "lucide-react"
 import type { Locale } from "@/i18n-config"
-import { getArticleImagePath } from "@/lib/article-preview"
+import { getArticleDescription, getArticleImagePath } from "@/lib/article-preview"
+import { PERSON_NAME_AR, PERSON_NAME_EN } from "@/lib/site"
 import { ArticleChartBlock } from "./article-charts"
 import type { BundledLanguage } from "@/components/ui/shadcn-io/code-block"
 import ReactMarkdown from "react-markdown"
@@ -31,6 +32,7 @@ type Article = {
   date: string
   readTime: string
   content?: string
+  description?: string
   coverImage?: string
   ogImage?: string
   coverAlt?: string
@@ -40,20 +42,17 @@ export default function ArticleDetailClient({
   lang,
   article,
   relatedArticles,
+  publishedDate,
 }: {
   lang: Locale
   article: Article
   relatedArticles: Article[]
+  publishedDate?: string
 }) {
-  const [isLoaded, setIsLoaded] = useState(false)
   const [navigatingArticleId, setNavigatingArticleId] = useState<number | null>(null)
   const isProtectedArticle = article.id === 6
   const headerImage = getArticleImagePath(lang, article.id)
   const forceSnippetLtr = lang === "ar"
-
-  useEffect(() => {
-    setIsLoaded(true)
-  }, [])
 
   const renderCodeSnippet = (codeValue: string, rawLanguage?: string) => {
     const languageMeta = rawLanguage ?? "text"
@@ -88,7 +87,11 @@ export default function ArticleDetailClient({
               </CodeBlockFilename>
             )}
           </CodeBlockFiles>
-          <CodeBlockCopyButton />
+          <CodeBlockCopyButton
+            aria-label={lang === "ar" ? "نسخ الشفرة" : "Copy code"}
+            copiedLabel={lang === "ar" ? "تم نسخ الشفرة" : "Code copied"}
+            className="text-zinc-300 hover:bg-zinc-800 hover:text-white focus-visible:ring-white focus-visible:ring-offset-zinc-950"
+          />
         </CodeBlockHeader>
         <CodeBlockBody>
           {(item) => (
@@ -96,12 +99,12 @@ export default function ArticleDetailClient({
               key={item.language}
               value={item.language}
               lineNumbers={false}
-              className="bg-zinc-950 text-zinc-100 [&_code]:overflow-x-visible [&_code]:whitespace-pre-wrap [&_code]:break-words [&_.line]:whitespace-pre-wrap [&_.line]:break-words"
+              className="bg-zinc-950 text-zinc-100 [&_code]:overflow-x-visible [&_code]:whitespace-pre-wrap [&_code]:[overflow-wrap:anywhere] [&_.line]:whitespace-pre-wrap"
             >
               <CodeBlockContent
                 language={item.language}
                 syntaxHighlighting={item.language !== "text"}
-                themes={{ light: "vitesse-dark", dark: "vitesse-dark" }}
+                themes={{ light: "github-dark-high-contrast", dark: "github-dark-high-contrast" }}
               >
                 {item.code}
               </CodeBlockContent>
@@ -117,17 +120,23 @@ export default function ArticleDetailClient({
       remarkPlugins={[remarkGfm]}
       rehypePlugins={[rehypeRaw]}
       components={{
-        h1: ({ children }) => <h2 className="mt-6 mb-3 text-xl font-semibold text-foreground">{children}</h2>,
-        h2: ({ children }) => <h2 className="mt-6 mb-3 text-lg font-semibold text-foreground">{children}</h2>,
-        h3: ({ children }) => <h3 className="mt-4 mb-2 text-sm font-semibold text-foreground">{children}</h3>,
-        p: ({ children }) => <p className="mb-4 text-sm leading-relaxed text-muted-foreground">{children}</p>,
+        h1: ({ children }) => <h2 className="mb-3 mt-8 text-balance text-xl font-semibold text-foreground">{children}</h2>,
+        h2: ({ children }) => <h2 className="mb-3 mt-8 text-balance text-xl font-semibold text-foreground">{children}</h2>,
+        h3: ({ children }) => <h3 className="mb-2 mt-5 text-balance text-base font-semibold text-foreground">{children}</h3>,
+        h4: ({ children }) => <h4 className="mb-2 mt-4 text-balance text-base font-semibold text-foreground">{children}</h4>,
+        p: ({ children }) => <p className="mb-5 text-pretty leading-relaxed">{children}</p>,
         strong: ({ children }) => <strong className="font-semibold text-foreground">{children}</strong>,
         hr: () => <hr className="my-6 border-border/60" />,
-        ul: ({ children }) => <ul className="mb-4 list-disc space-y-2 ps-6 text-sm text-muted-foreground">{children}</ul>,
-        ol: ({ children }) => <ol className="mb-4 list-decimal space-y-2 ps-6 text-sm text-muted-foreground">{children}</ol>,
+        ul: ({ children }) => <ul className="mb-5 list-disc space-y-2 ps-6">{children}</ul>,
+        ol: ({ children }) => <ol className="mb-5 list-decimal space-y-2 ps-6">{children}</ol>,
         li: ({ children }) => <li className="leading-relaxed">{children}</li>,
         table: ({ children }) => (
-          <div className="not-prose my-6 overflow-x-auto rounded-2xl border border-border/70 bg-background">
+          <div
+            className="my-6 overflow-x-auto overscroll-x-contain rounded-lg border bg-background"
+            tabIndex={0}
+            role="region"
+            aria-label={lang === "ar" ? "جدول قابل للتمرير أفقياً" : "Horizontally scrollable table"}
+          >
             <table className="w-full min-w-[620px] border-collapse text-sm">{children}</table>
           </div>
         ),
@@ -143,15 +152,13 @@ export default function ArticleDetailClient({
         a: ({ href, children }) => (
           <a
             href={href}
-            target="_blank"
-            rel="noopener noreferrer"
             className="underline underline-offset-4 transition-colors hover:text-foreground"
           >
             {children}
           </a>
         ),
         img: ({ src, alt }) => (
-          <span className="not-prose my-6 block overflow-hidden rounded-2xl border border-border/60 bg-muted/20">
+          <span className="my-6 block overflow-hidden rounded-lg border border-border/60 bg-muted/20">
             <img src={src ?? ""} alt={alt ?? ""} className="h-auto w-full object-contain" loading="lazy" />
           </span>
         ),
@@ -199,14 +206,10 @@ export default function ArticleDetailClient({
     const BackIcon = lang === "ar" ? ArrowRight : ArrowLeft
 
     return (
-      <main className="flex flex-col items-center bg-background font-sans">
+      <main id="main-content" tabIndex={-1} className="flex flex-col items-center bg-background focus:outline-none">
         <div className="flex w-full flex-col bg-background px-4 pt-16 pb-8 sm:px-6 sm:py-10 md:px-8">
           <Card className="mx-auto flex w-full max-w-[720px] border-none bg-transparent shadow-none">
-            <CardContent
-              className={`flex min-h-[calc(100vh-13rem)] w-full flex-col justify-center gap-6 p-0 transition-all duration-700 ease-out sm:p-4 ${
-                isLoaded ? "translate-y-0 opacity-100 blur-none" : "translate-y-2 opacity-0 blur-[4px]"
-              }`}
-            >
+            <CardContent className="flex min-h-[calc(100svh-13rem)] w-full flex-col justify-center gap-6 p-0 sm:p-4">
               <section className="flex flex-col gap-6">
                 <div className="flex items-center gap-2 text-sm text-muted-foreground">
                   <LockKeyhole className="h-4 w-4" />
@@ -226,7 +229,7 @@ export default function ArticleDetailClient({
                 </div>
                 <div>
                   <Link
-                    href={`/${lang}#articles`}
+                    href={`/${lang}/articles`}
                     className="inline-flex items-center gap-2 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
                   >
                     <BackIcon className="h-4 w-4" />
@@ -244,23 +247,24 @@ export default function ArticleDetailClient({
   }
 
   return (
-    <main className="flex min-h-screen flex-col items-center bg-background font-sans">
-      <div
-        className={`w-full min-h-screen px-4 pt-16 pb-10 sm:px-6 sm:py-10 md:px-8 transition-all duration-700 ease-out ${
-          isLoaded ? "opacity-100 blur-none translate-y-0" : "opacity-0 blur-[4px] translate-y-2"
-        }`}
-      >
-        <Card className="mx-auto mb-8 w-full max-w-[720px] border-none bg-transparent shadow-none sm:mb-16">
-          <CardContent className="flex flex-col gap-6 p-0 sm:p-4">
+    <main id="main-content" tabIndex={-1} className="flex min-h-svh flex-col items-center bg-background focus:outline-none">
+      <div className="w-full px-4 pb-10 pt-8 sm:px-6 sm:py-12 md:px-8">
+        <Card className="mx-auto w-full max-w-[720px] border-none bg-transparent shadow-none">
+          <CardContent className="flex min-w-0 flex-col gap-8 p-0 sm:p-4">
             <div className="flex flex-col gap-4">
+              <nav aria-label={lang === "ar" ? "مسار التنقل" : "Breadcrumb"} className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+                <Link href={`/${lang}`} className="underline-offset-4 hover:text-foreground hover:underline">{lang === "ar" ? PERSON_NAME_AR : PERSON_NAME_EN}</Link>
+                <span aria-hidden="true">/</span>
+                <Link href={`/${lang}/articles`} className="underline-offset-4 hover:text-foreground hover:underline">{lang === "ar" ? "المقالات" : "Articles"}</Link>
+              </nav>
               <div className="overflow-hidden rounded-md border border-border/50 bg-muted/20">
-                <img src={headerImage} alt={article.topic} width={1200} height={630} className="h-auto w-full" loading="eager" />
+                <img src={headerImage} alt={getArticleDescription(article)} width={1200} height={630} className="h-auto w-full" fetchPriority="high" />
               </div>
-              <h1 className="text-2xl font-bold leading-tight text-foreground sm:text-3xl">{article.topic}</h1>
-              <div className="flex items-center gap-4 text-xs text-muted-foreground sm:text-sm">
+              <h1 id="article-title" className="text-balance text-2xl font-bold leading-tight text-foreground sm:text-3xl">{article.topic}</h1>
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-muted-foreground tabular-nums sm:text-sm">
                 <span className="flex items-center gap-1">
                   <Calendar className="h-4 w-4" />
-                  {article.date}
+                  <time dateTime={publishedDate}>{article.date}</time>
                 </span>
                 <span className="flex items-center gap-1">
                   <Clock className="h-4 w-4" />
@@ -269,7 +273,7 @@ export default function ArticleDetailClient({
               </div>
             </div>
 
-            <div className="prose prose-sm max-w-none">{renderArticleContent()}</div>
+            <article aria-labelledby="article-title" className="min-w-0 text-base leading-relaxed text-foreground/90 [overflow-wrap:anywhere]">{renderArticleContent()}</article>
 
             {relatedArticles.length > 0 ? (
               <section className="mt-4 space-y-4">
@@ -296,16 +300,16 @@ export default function ArticleDetailClient({
                         <div className="aspect-[1200/630] w-full overflow-hidden rounded-md border border-border/50 bg-muted/20">
                           <img
                             src={relatedImage}
-                            alt={related.topic}
+                            alt=""
                             width={1200}
                             height={630}
-                            className="h-full w-full transition-transform duration-300 group-hover:scale-[1.02]"
+                            className="h-full w-full motion-safe:transition-transform motion-safe:group-hover:scale-[1.02]"
                             loading="lazy"
                           />
                         </div>
                         <h3 className="mt-2 flex items-start gap-2 text-sm font-semibold leading-snug text-foreground transition-colors group-hover:text-primary sm:text-base">
-                          <span className="line-clamp-2">{related.topic}</span>
-                          {isNavigating ? <LoaderCircle className="mt-0.5 h-4 w-4 shrink-0 animate-spin" aria-hidden="true" /> : null}
+                          <span className="text-pretty">{related.topic}</span>
+                          {isNavigating ? <LoaderCircle className="mt-0.5 size-4 shrink-0 motion-safe:animate-spin" aria-hidden="true" /> : null}
                         </h3>
                       </Link>
                     )

@@ -4,9 +4,9 @@
 // =============================================
 "use client"
 
-import React, { useEffect, useState } from "react"
-import { createPortal } from "react-dom"
+import React, { useEffect, useRef, useState } from "react"
 import { Button } from "@/components/ui/button"
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible"
 import { Card, CardContent } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip"
@@ -15,7 +15,8 @@ import Link from "next/link"
 import type { Locale } from "@/i18n-config"
 import type { getDictionary } from "@/lib/dictionaries"
 import { ArticleFooter } from "@/components/article-footer"
-import { TopControls } from "@/components/top-controls"
+import { SiteNavigation } from "@/components/site-navigation"
+import { ProjectGallery, type ProjectImage } from "./project-gallery"
 import { cn } from "@/lib/utils"
 import { usePortalFontVars } from "@/hooks/use-portal-font-vars"
 import {
@@ -44,7 +45,6 @@ import {
   Rocket,
   Users,
   LoaderCircle,
-  X,
 } from "lucide-react"
 import { HoverCard, HoverCardContent, HoverCardTrigger } from "@/components/ui/hover-card"
 import {
@@ -88,10 +88,6 @@ type ShowcaseCard = {
   badges: string[]
   imageSrc: string
   imageAlt: string
-}
-type ProjectImage = {
-  src: string
-  alt: string
 }
 type ProjectItem = {
   tag: string
@@ -181,14 +177,13 @@ export default function PortfolioClient({
   articleFooterHomeHref?: string
   splitBuildLayout?: boolean
 }) {
-  const [isLoaded, setIsLoaded] = useState(false)
   const [descriptionView, setDescriptionView] = useState<DescriptionView>("summary")
+  const previousDescriptionView = useRef(descriptionView)
   const activeCoreStack = techStack ?? coreStack
+  const projectImages = projectsCard?.galleryImages
+    ?? (lang === "ar" ? [...(projectsCard?.projects ?? [])].reverse() : projectsCard?.projects)
+      ?.flatMap((project) => project.images.map((image) => ({ ...image, title: project.title })))
   const isCompactArticlesView = compactHome && descriptionView === "articles"
-
-  useEffect(() => {
-    setIsLoaded(true)
-  }, [])
 
   useEffect(() => {
     if (!compactHome) return
@@ -215,6 +210,16 @@ export default function PortfolioClient({
     return () => window.removeEventListener("popstate", handlePopState)
   }, [compactHome])
 
+  useEffect(() => {
+    const previousView = previousDescriptionView.current
+    if (previousView === descriptionView) return
+
+    previousDescriptionView.current = descriptionView
+    const target = descriptionView === "summary" ? `show-${previousView}` : descriptionView
+    const frame = requestAnimationFrame(() => document.getElementById(target)?.focus())
+    return () => cancelAnimationFrame(frame)
+  }, [descriptionView])
+
   const navigateDescriptionView = (view: DescriptionView) => {
     if (!compactHome) {
       setDescriptionView(view)
@@ -238,14 +243,17 @@ export default function PortfolioClient({
     }
 
     setDescriptionView(view)
-    window.history.pushState({ ...window.history.state, portfolioDescriptionView: view }, "", window.location.href)
+    const url = new URL(window.location.href)
+    url.hash = view === "articles" ? "articles" : ""
+    window.history.pushState({ ...window.history.state, portfolioDescriptionView: view }, "", url)
   }
 
   return (
     <main
+      id="main-content"
+      tabIndex={-1}
       className={cn(
-        "flex flex-col items-center bg-background font-sans",
-        "overflow-x-hidden",
+        "flex flex-col items-center bg-background focus:outline-none",
         compactHome ? "min-h-svh justify-start px-4 pb-10 pt-6 sm:justify-center sm:px-6 sm:py-10" : "pb-8",
       )}
     >
@@ -260,45 +268,43 @@ export default function PortfolioClient({
           >
             {splitBuildLayout ? (
               <>
-                {!isCompactArticlesView && <Header isLoaded={isLoaded} dict={dict} lang={lang} displayName={headerName} headerRole={headerRole} avatarSrc={avatarSrc} topTags={topTags} compact={compactHome} smallName />}
-                <Description isLoaded={isLoaded} dict={dict} lang={lang} topTags={topTags} description={description} activeView={descriptionView} setActiveView={navigateDescriptionView} interactive={compactHome} />
-                {!isCompactArticlesView && <CTAButtons isLoaded={isLoaded} dict={dict} lang={lang} secondaryActionLabel={secondaryActionLabel} secondaryActionTargetId={secondaryActionTargetId} secondaryActionIcon={secondaryActionIcon} directContactHref={directContactHref} onShowArticles={compactHome && !secondaryActionTargetId ? () => navigateDescriptionView("articles") : undefined} />}
-                {showcaseCard ? <BuildShowcaseCard isLoaded={isLoaded} card={showcaseCard} lang={lang} /> : null}
-                {impactCards?.length ? <ImpactHighlights isLoaded={isLoaded} cards={impactCards} lang={lang} /> : null}
-                {!hideTechStack && <CoreTechStack isLoaded={isLoaded} coreStack={activeCoreStack} dict={dict} lang={lang} compactCard={compactTechStackCard} />}
-                {projectsCard ? <ProjectsShowcaseCard isLoaded={isLoaded} projectsCard={projectsCard} lang={lang} uniformGrid /> : null}
-                {!hideExperience && <Experience isLoaded={isLoaded} experiences={dict.experiences} dict={dict} lang={lang} />}
+                {!isCompactArticlesView && <Header dict={dict} lang={lang} displayName={headerName} headerRole={headerRole} avatarSrc={avatarSrc} topTags={topTags} compact={compactHome} smallName />}
+                <Description dict={dict} lang={lang} topTags={topTags} description={description} activeView={descriptionView} setActiveView={navigateDescriptionView} interactive={compactHome} />
+                {!isCompactArticlesView && <CTAButtons dict={dict} lang={lang} secondaryActionLabel={secondaryActionLabel} secondaryActionTargetId={secondaryActionTargetId} secondaryActionIcon={secondaryActionIcon} directContactHref={directContactHref} onShowArticles={compactHome && !secondaryActionTargetId ? () => navigateDescriptionView("articles") : undefined} />}
+                {showcaseCard ? <BuildShowcaseCard card={showcaseCard} lang={lang} /> : null}
+                {impactCards?.length ? <ImpactHighlights cards={impactCards} lang={lang} /> : null}
+                {!hideTechStack && <CoreTechStack coreStack={activeCoreStack} dict={dict} lang={lang} compactCard={compactTechStackCard} />}
+                {projectImages?.length ? <ProjectGallery images={projectImages} lang={lang} /> : null}
+                {!hideExperience && <Experience experiences={dict.experiences} dict={dict} lang={lang} />}
                 {testimonialCta ? (
-                  <TestimonialCtaSection isLoaded={isLoaded} testimonialCta={testimonialCta} lang={lang}>
+                  <TestimonialCtaSection testimonialCta={testimonialCta} lang={lang}>
                     {!hideArticles && (
                       <div className={cn("w-full", lang === "ar" ? "text-right" : "text-left")}>
-                        <Articles isLoaded={isLoaded} articles={dict.articles.filter((article) => article.enabled && article.id !== 4).slice(0, 3)} lang={lang} dict={dict} />
+                        <Articles articles={dict.articles.filter((article) => article.enabled && article.id !== 4).slice(0, 3)} lang={lang} dict={dict} />
                       </div>
                     )}
                   </TestimonialCtaSection>
                 ) : !hideArticles ? (
-                  <Articles isLoaded={isLoaded} articles={dict.articles.filter((article) => article.enabled && article.id !== 4).slice(0, 3)} lang={lang} dict={dict} />
+                  <Articles articles={dict.articles.filter((article) => article.enabled && article.id !== 4).slice(0, 3)} lang={lang} dict={dict} />
                 ) : null}
-                <div>
-                  <TopControls lang={lang} embedded />
-                  {showArticleFooter ? <ArticleFooter lang={lang} homeHref={articleFooterHomeHref} /> : null}
-                </div>
+                {showArticleFooter ? <ArticleFooter lang={lang} homeHref={articleFooterHomeHref} /> : null}
               </>
             ) : (
               <>
-                {!isCompactArticlesView && <Header isLoaded={isLoaded} dict={dict} lang={lang} displayName={headerName} headerRole={headerRole} avatarSrc={avatarSrc} topTags={topTags} compact={compactHome} />}
-                <Description isLoaded={isLoaded} dict={dict} lang={lang} topTags={topTags} description={description} activeView={descriptionView} setActiveView={navigateDescriptionView} interactive={compactHome} />
-                {!isCompactArticlesView && <CTAButtons isLoaded={isLoaded} dict={dict} lang={lang} secondaryActionLabel={secondaryActionLabel} secondaryActionTargetId={secondaryActionTargetId} secondaryActionIcon={secondaryActionIcon} directContactHref={directContactHref} onShowArticles={compactHome && !secondaryActionTargetId ? () => navigateDescriptionView("articles") : undefined} />}
-                {!hideExperience && <Experience isLoaded={isLoaded} experiences={dict.experiences} dict={dict} lang={lang} />}
-                {showcaseCard ? <BuildShowcaseCard isLoaded={isLoaded} card={showcaseCard} lang={lang} /> : null}
-                {impactCards?.length ? <ImpactHighlights isLoaded={isLoaded} cards={impactCards} lang={lang} /> : null}
-                {!hideTechStack && <CoreTechStack isLoaded={isLoaded} coreStack={activeCoreStack} dict={dict} lang={lang} compactCard={compactTechStackCard} />}
-                {!hideArticles && <Articles isLoaded={isLoaded} articles={dict.articles} lang={lang} dict={dict} />}
-                {projectsCard ? <ProjectsShowcaseCard isLoaded={isLoaded} projectsCard={projectsCard} lang={lang} /> : null}
+                {!isCompactArticlesView && <Header dict={dict} lang={lang} displayName={headerName} headerRole={headerRole} avatarSrc={avatarSrc} topTags={topTags} compact={compactHome} />}
+                <Description dict={dict} lang={lang} topTags={topTags} description={description} activeView={descriptionView} setActiveView={navigateDescriptionView} interactive={compactHome} />
+                {!isCompactArticlesView && <CTAButtons dict={dict} lang={lang} secondaryActionLabel={secondaryActionLabel} secondaryActionTargetId={secondaryActionTargetId} secondaryActionIcon={secondaryActionIcon} directContactHref={directContactHref} onShowArticles={compactHome && !secondaryActionTargetId ? () => navigateDescriptionView("articles") : undefined} />}
+                {!hideExperience && <Experience experiences={dict.experiences} dict={dict} lang={lang} />}
+                {showcaseCard ? <BuildShowcaseCard card={showcaseCard} lang={lang} /> : null}
+                {impactCards?.length ? <ImpactHighlights cards={impactCards} lang={lang} /> : null}
+                {!hideTechStack && <CoreTechStack coreStack={activeCoreStack} dict={dict} lang={lang} compactCard={compactTechStackCard} />}
+                {!hideArticles && <Articles articles={dict.articles} lang={lang} dict={dict} />}
+                {projectImages?.length ? <ProjectGallery images={projectImages} lang={lang} /> : null}
               </>
             )}
-            {!splitBuildLayout && testimonialCta ? <TestimonialCtaSection isLoaded={isLoaded} testimonialCta={testimonialCta} lang={lang} /> : null}
+            {!splitBuildLayout && testimonialCta ? <TestimonialCtaSection testimonialCta={testimonialCta} lang={lang} /> : null}
             {!splitBuildLayout && showArticleFooter ? <ArticleFooter lang={lang} homeHref={articleFooterHomeHref} /> : null}
+            {compactHome && descriptionView === "summary" && <SiteNavigation lang={lang} compact />}
           </CardContent>
         </Card>
       </div>
@@ -354,7 +360,6 @@ const coreStack: CoreStackCategory[] = [
 
 /* ---------- Sections (unchanged below this line) ---------- */
 function Header({
-  isLoaded,
   dict,
   lang,
   displayName,
@@ -364,7 +369,6 @@ function Header({
   compact = false,
   smallName = false,
 }: {
-  isLoaded: boolean
   dict: Dictionary
   lang: Locale
   displayName?: string
@@ -377,11 +381,9 @@ function Header({
   return (
     <header
       className={cn(
-        "flex w-full flex-col gap-3 transition-all duration-500 ease-out",
+        "flex w-full flex-col gap-3",
         compact && "mb-[-0.25rem] sm:mb-[-0.5rem]",
-        isLoaded ? "translate-y-0 opacity-100 blur-none" : "translate-y-2 opacity-0 blur-[4px]"
       )}
-      style={{ transitionDelay: "100ms" }}
     >
       <div className={cn("flex items-center", !compact && "gap-2.5 sm:gap-3")}>
         <div
@@ -394,14 +396,15 @@ function Header({
           <div
             className={cn(
               "relative h-full w-full rounded-full",
-              !compact && "avatar-flip-card transition-transform duration-300 [transform-style:preserve-3d] group-hover:[transform:rotateY(180deg)]"
+              !compact && "avatar-flip-card [transform-style:preserve-3d] motion-safe:transition-transform motion-safe:duration-300 motion-safe:group-hover:[transform:rotateY(180deg)]"
             )}
           >
             <Image
               src={avatarSrc}
-              alt={dict.header.name}
+              alt=""
               width={80}
               height={80}
+              priority
               className={cn(
                 "absolute inset-0 h-full w-full rounded-full object-cover",
                 !compact && "[backface-visibility:hidden]"
@@ -410,7 +413,7 @@ function Header({
             {!compact && (
               <Image
                 src="/anas-logo.png"
-                alt="Anas logo"
+                alt=""
                 width={80}
                 height={80}
                 className="absolute inset-0 h-full w-full rounded-full object-cover [backface-visibility:hidden] [transform:rotateY(180deg)]"
@@ -418,6 +421,7 @@ function Header({
             )}
           </div>
         </div>
+        {compact && <h1 className="sr-only">{dict.header.name}</h1>}
         {!compact && (
           <div className="flex min-w-0 flex-col items-start gap-0">
             <div className="flex min-w-0 flex-wrap items-center gap-1.5">
@@ -438,14 +442,14 @@ function Header({
                       <span>{dict.header.verified}</span>
                     </Badge>
                   </TooltipTrigger>
-                  <TooltipContent side="top" align="center" className="text-xs">
+                  <TooltipContent side="top" align="center" lang={lang} dir={lang === "ar" ? "rtl" : "ltr"} className={cn("text-xs", lang === "ar" && "font-arabic")}>
                     <p>{dict.header.verifiedTooltip}</p>
                   </TooltipContent>
                 </Tooltip>
               </TooltipProvider>
             </div>
             <p className="text-sm font-medium leading-tight text-muted-foreground sm:text-base">{headerRole ?? dict.header.role}</p>
-            <span className="text-xs leading-none text-muted-foreground/70 sm:text-sm">{dict.header.location}</span>
+            <span className="text-xs leading-snug text-muted-foreground sm:text-sm">{dict.header.location}</span>
           </div>
         )}
       </div>
@@ -455,7 +459,6 @@ function Header({
 }
 
 function Description({
-  isLoaded,
   dict,
   lang,
   topTags,
@@ -464,7 +467,6 @@ function Description({
   setActiveView,
   interactive = false,
 }: {
-  isLoaded: boolean
   dict: Dictionary
   lang?: Locale
   topTags?: string[]
@@ -517,6 +519,7 @@ function Description({
         return (
           <button
             key={`tech-stack-${index}`}
+            id="show-tech-stack"
             type="button"
             onClick={() => setActiveView("tech-stack")}
             className="inline-flex items-center gap-1 rounded-sm font-medium text-foreground no-underline transition-colors hover:bg-secondary/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
@@ -598,12 +601,7 @@ function Description({
 
   if (interactive && activeView === "tech-stack" && setActiveView) {
     return (
-      <div
-        className={`flex flex-col gap-4 transition-all duration-500 ease-out ${
-          isLoaded ? "translate-y-0 opacity-100 blur-none" : "translate-y-2 opacity-0 blur-[4px]"
-        }`}
-        style={{ transitionDelay: "200ms" }}
-      >
+      <div id="tech-stack" tabIndex={-1} className="flex flex-col gap-4 focus:outline-none">
         <button
           type="button"
           onClick={() => setActiveView("summary")}
@@ -612,7 +610,7 @@ function Description({
           {lang === "ar" ? "العودة للنبذة" : "Back to summary"}
         </button>
         <TechBadges tags={topTags ?? dict.topTechStack} />
-        <CoreTechStack isLoaded={isLoaded} coreStack={coreStack} dict={dict} lang={lang ?? "en"} hideTitle />
+        <CoreTechStack coreStack={coreStack} dict={dict} lang={lang ?? "en"} hideTitle />
       </div>
     )
   }
@@ -620,12 +618,9 @@ function Description({
   if (interactive && activeView === "articles" && setActiveView) {
     return (
       <div
-        className={`flex flex-col gap-4 transition-all duration-500 ease-out ${
-          isLoaded ? "translate-y-0 opacity-100 blur-none" : "translate-y-2 opacity-0 blur-[4px]"
-        }`}
-        style={{ transitionDelay: "200ms" }}
+        className="flex flex-col gap-4"
       >
-        <Articles isLoaded={isLoaded} articles={dict.articles} lang={lang ?? "en"} dict={dict} hideTitle />
+        <Articles articles={dict.articles} lang={lang ?? "en"} dict={dict} primaryHeading />
         <Button
           type="button"
           variant="default"
@@ -640,14 +635,11 @@ function Description({
 
   return (
     <div
-      className={`flex flex-col gap-4 transition-all duration-500 ease-out ${
-        isLoaded ? "translate-y-0 opacity-100 blur-none" : "translate-y-2 opacity-0 blur-[4px]"
-      }`}
-      style={{ transitionDelay: "200ms" }}
+      className="flex flex-col gap-4"
     >
       <div className="flex flex-col gap-4 sm:gap-5">
         {(description ?? dict.description).map((paragraph, index) => (
-          <p key={index} className={cn("text-sm leading-relaxed", interactive ? "text-muted-foreground" : "text-foreground")}>
+          <p key={index} className={cn("text-pretty text-sm leading-relaxed", interactive ? "text-muted-foreground" : "text-foreground")}>
             {renderParagraph(paragraph)}
           </p>
         ))}
@@ -671,7 +663,7 @@ function CompanyHoverLink({
       >
         <Image
           src={experience.logo}
-          alt={experience.company}
+          alt=""
           width={14}
           height={14}
           className="inline-block rounded-sm object-contain"
@@ -706,6 +698,7 @@ function CompanyHoverCard({
         align="center"
         sideOffset={6}
         dir={isArabic ? "rtl" : "ltr"}
+        lang={lang}
         style={fontVars}
         className={cn(
           "z-[9999] w-64 rounded-2xl border-0 bg-muted p-3 text-foreground shadow-none",
@@ -736,7 +729,7 @@ function TechBadges({ tags }: { tags: string[] }) {
       {tags.map((tech) => (
         <span
           key={tech}
-          className="cursor-default rounded-md bg-muted px-2 py-0.5 text-xs text-foreground transition-all duration-200 hover:scale-105 hover:bg-muted/80"
+          className="rounded-md bg-muted px-2 py-0.5 text-xs text-foreground"
         >
           {tech}
         </span>
@@ -773,7 +766,6 @@ function InlineCopyButton({ content, label }: { content: string; label: string }
 }
 
 function CTAButtons({
-  isLoaded,
   dict,
   lang,
   secondaryActionLabel,
@@ -782,7 +774,6 @@ function CTAButtons({
   directContactHref,
   onShowArticles,
 }: {
-  isLoaded: boolean
   dict: Dictionary
   lang: Locale
   secondaryActionLabel?: string
@@ -802,19 +793,16 @@ function CTAButtons({
   const meetingHref = "https://cal.com/anashamed/30min?user=anashamed&overlayCalendar=true"
   const actionLabel = secondaryActionLabel ?? dict.nav.articles
   const ActionIcon = secondaryActionIcon === "eye" ? Eye : BookOpen
+  const actionContent = <>{actionLabel}<ActionIcon className="size-3.5" aria-hidden="true" /></>
 
   return (
     <div
-      dir="ltr"
       className={cn(
-        "flex w-full flex-col gap-2 transition-all duration-500 ease-out",
+        "flex w-full flex-col gap-2",
         onShowArticles ? "pt-2 sm:pt-3" : "-mt-4 sm:-mt-5",
-        lang === "ar" ? "items-end" : "items-start",
-        isLoaded ? "translate-y-0 opacity-100 blur-none" : "translate-y-2 opacity-0 blur-[4px]",
       )}
-      style={{ transitionDelay: "300ms" }}
     >
-      <div className={cn("flex w-full items-center gap-2.5", lang === "ar" ? "flex-row-reverse justify-start" : "flex-row justify-start")}>
+      <div className="flex w-full flex-wrap items-center gap-2.5">
         {directContactHref ? (
           <Button
             asChild
@@ -825,47 +813,43 @@ function CTAButtons({
               <span className="text-[13px] font-medium leading-5 text-primary-foreground">{contactLabel}</span>
             </a>
           </Button>
-        ) : (
+        ) : hasContactOptions ? (
           <Button
             type="button"
             variant="default"
-            onClick={() => hasContactOptions && setShowContacts((prev) => !prev)}
+            onClick={() => setShowContacts((prev) => !prev)}
             aria-expanded={showContacts}
             aria-controls="contact-options"
             className="inline-flex h-[32px] w-auto items-center justify-center gap-1.5 rounded-[99px] bg-primary px-3 py-1 text-[13px] font-medium leading-5 text-primary-foreground hover:bg-primary/90"
           >
             <span className="text-[13px] font-medium leading-5 text-primary-foreground">{contactLabel}</span>
           </Button>
-        )}
+        ) : null}
         <Button
-          variant="outline"
-          className="h-[32px] w-auto rounded-[99px] border-0 bg-muted px-3 py-1 text-foreground hover:bg-muted/80 hover:text-foreground"
-          onClick={() => {
-            if (onShowArticles) {
-              onShowArticles()
-              return
-            }
-
-            const target = document.querySelector(secondaryActionTargetId ?? "#articles")
-            if (target) {
-              target.scrollIntoView({ behavior: "smooth", block: "start" })
-            }
-          }}
-          type="button"
+          asChild
+          variant="secondary"
+          className="h-8 rounded-full px-3 text-[13px]"
         >
-          <span className="flex items-center gap-1.5 text-foreground">
-            <span className="text-[13px] font-normal leading-5">{actionLabel}</span>
-            <ActionIcon className="h-3.5 w-3.5" />
-          </span>
+          <a
+            id={onShowArticles ? "show-articles" : undefined}
+            href={onShowArticles ? `/${lang}/articles` : secondaryActionTargetId ?? "#articles"}
+            onClick={onShowArticles && ((event) => {
+              if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
+              event.preventDefault()
+              onShowArticles()
+            })}
+          >
+            {actionContent}
+          </a>
         </Button>
       </div>
       {hasContactOptions && (
         <div
           id="contact-options"
+          hidden={!showContacts}
           className={cn(
-            "flex w-full flex-wrap items-center gap-2 transition-all duration-200",
-            lang === "ar" ? "flex-row-reverse justify-start self-end" : "flex-row justify-start self-start",
-            showContacts ? "max-h-32 opacity-100" : "pointer-events-none max-h-0 overflow-hidden opacity-0",
+            "w-full flex-wrap items-center gap-2",
+            showContacts && "flex",
           )}
         >
           {emailLink && (
@@ -899,14 +883,13 @@ function CTAButtons({
             <Button
               asChild
               variant="outline"
-              className="h-[32px] w-auto rounded-[99px] border-0 bg-[#25D366] px-3 py-1 text-[13px] font-medium text-white hover:bg-[#25D366]/90"
+              className="h-8 rounded-full border-0 bg-[#25D366] px-3 text-[13px] text-black hover:bg-[#25D366]/90 hover:text-black"
             >
               <a
                 href={whatsappHref}
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label={lang === "ar" ? "واتساب" : "WhatsApp"}
-                className="text-white hover:text-white"
               >
                 <span className="inline-flex items-center gap-1.5">
                   <SiWhatsapp className="h-3.5 w-3.5" />
@@ -922,122 +905,57 @@ function CTAButtons({
 }
 
 function Experience({
-  isLoaded,
   experiences,
   dict,
   lang,
 }: {
-  isLoaded: boolean
   experiences: Dictionary["experiences"]
   dict: Dictionary
   lang: Locale
 }) {
-  const [expandedJobs, setExpandedJobs] = useState<Set<string>>(new Set())
-  const [hoveredJobKey, setHoveredJobKey] = useState<string | null>(null)
-
-  const toggleJobExpansion = (jobKey: string) => {
-    const s = new Set(expandedJobs)
-    s.has(jobKey) ? s.delete(jobKey) : s.add(jobKey)
-    setExpandedJobs(s)
-  }
-
   return (
-    <div
-      className={`relative z-20 flex flex-col gap-4 transition-all duration-500 ease-out ${
-        isLoaded ? "translate-y-0 opacity-100 blur-none" : "translate-y-2 opacity-0 blur-[4px]"
-      }`}
-      style={{ transitionDelay: "400ms" }}
-    >
-      <h2 className={`text-sm text-muted-foreground ${lang === "ar" ? "" : "uppercase"}`}>{dict.sections.experience}</h2>
-      <div className="flex flex-col gap-1">
-        {experiences.map((exp) => {
-          const jobKey = exp.role + exp.company
-          const isExpanded = expandedJobs.has(jobKey)
-          const isHovered = hoveredJobKey === jobKey
-          const isDimmed = hoveredJobKey !== null && !isHovered
-          return (
-            <div
-              key={jobKey}
-              className={cn("flex flex-col gap-y-0 transition-opacity", isDimmed && "opacity-40")}
-              onMouseEnter={() => setHoveredJobKey(jobKey)}
-              onMouseLeave={() => setHoveredJobKey(null)}
-            >
-              <div
-                className="flex cursor-pointer items-baseline justify-between rounded-md px-1 py-0.5"
-                onClick={() => toggleJobExpansion(jobKey)}
-                role="button"
-                tabIndex={0}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter" || e.key === " ") {
-                    e.preventDefault()
-                    toggleJobExpansion(jobKey)
-                  }
-                }}
-                aria-expanded={isExpanded}
-              >
-                <div className="flex items-baseline gap-1">
-                  <span className="text-sm font-medium text-foreground">{exp.role}</span>
-                  <span className="text-xs text-muted-foreground">
-                    {lang === "ar" ? "في" : "at"}
-                  </span>
-                  <CompanyHoverCard experience={exp} lang={lang}>
-                    <button
-                      type="button"
-                      onClick={(e) => e.stopPropagation()}
-                      className="group flex items-center gap-1 rounded-sm px-1 py-0.5 text-left transition-colors hover:bg-secondary/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                    >
-                      <Image
-                        src={exp.logo}
-                        alt={exp.company}
-                        width={14}
-                        height={14}
-                        className="inline-block rounded-sm"
-                        unoptimized={exp.logo.startsWith("http")}
-                      />
-                      <span className="text-sm font-medium text-foreground">{exp.company}</span>
+    <section className="flex flex-col gap-3">
+      <h2 className={cn("text-sm text-muted-foreground", lang === "en" && "uppercase")}>{dict.sections.experience}</h2>
+      <ul className="divide-y divide-border">
+        {experiences.map((experience) => (
+          <li key={experience.role + experience.company} className="py-2">
+            <Collapsible>
+              <div className="flex flex-wrap items-start justify-between gap-x-3">
+                <div className="flex min-w-0 flex-wrap items-center gap-x-1">
+                  <CollapsibleTrigger asChild>
+                    <button type="button" className="group inline-flex min-h-8 items-center gap-1 rounded-sm text-start text-sm font-medium hover:bg-muted">
+                      <span>{experience.role}</span>
+                      <ChevronDown aria-hidden="true" className="size-3.5 shrink-0 text-muted-foreground motion-safe:transition-transform group-data-[state=open]:rotate-180" />
                     </button>
-                  </CompanyHoverCard>
-
+                  </CollapsibleTrigger>
+                  <span className="text-xs text-muted-foreground">{lang === "ar" ? "في" : "at"}</span>
+                  <CompanyHoverLink experience={experience} lang={lang} />
                 </div>
-
-                <div className="flex items-center gap-1">
-                  <span className="text-sm text-muted-foreground">{exp.period}</span>
-                  <button
-                    onClick={() => toggleJobExpansion(jobKey)}
-                    onClickCapture={(e) => e.stopPropagation()}
-                    className="rounded p-1 transition-colors hover:bg-secondary/50"
-                    aria-label={isExpanded ? "Collapse description" : "Expand description"}
-                  >
-                    <ChevronDown className={`h-3 w-3 text-muted-foreground transition-transform ${isExpanded ? "rotate-180" : ""}`} />
-                  </button>
-                </div>
+                <span className="text-xs leading-8 text-muted-foreground tabular-nums">{experience.period}</span>
               </div>
-              {isExpanded && <p className="text-sm text-muted-foreground">{exp.description}</p>}
-            </div>
-          )
-        })}
-      </div>
-    </div>
+              <CollapsibleContent>
+                <p className="pb-2 pt-1 text-pretty text-sm leading-relaxed text-muted-foreground">{experience.description}</p>
+              </CollapsibleContent>
+            </Collapsible>
+          </li>
+        ))}
+      </ul>
+    </section>
   )
 }
 
 function Education({
-  isLoaded,
   education,
   dict,
   lang,
 }: {
-  isLoaded: boolean
   education: Dictionary["education"]
   dict: Dictionary
   lang: Locale
 }) {
   return (
     <div
-      className={`flex flex-col gap-6 transition-all duration-500 ease-out ${
-        isLoaded ? "translate-y-0 opacity-100 blur-none" : "translate-y-2 opacity-0 blur-[4px]"
-      }`}
-      style={{ transitionDelay: "500ms" }}
+      className="flex flex-col gap-6"
     >
       <h2 className={`text-sm text-muted-foreground ${lang === "ar" ? "" : "uppercase"}`}>{dict.sections.education}</h2>
       <div className="flex flex-col gap-6">
@@ -1094,7 +1012,7 @@ function TechLogo({ item, size = 14, className }: { item: CoreStackCategory["ite
 
     return (
       <span className={cn("inline-flex items-center justify-center", color === "currentColor" && "text-foreground", className)}>
-        <Icon color={color === "default" ? "default" : "currentColor"} size={size} title={item.name} />
+        <Icon color={color === "default" ? "default" : "currentColor"} size={size} aria-hidden="true" />
       </span>
     )
   }
@@ -1102,7 +1020,7 @@ function TechLogo({ item, size = 14, className }: { item: CoreStackCategory["ite
   return (
     <Image
       src={item.logo}
-      alt={item.name}
+      alt=""
       width={size}
       height={size}
       className={cn("object-contain", className)}
@@ -1112,14 +1030,12 @@ function TechLogo({ item, size = 14, className }: { item: CoreStackCategory["ite
 }
 
 function CoreTechStack({
-  isLoaded,
   coreStack,
   dict,
   lang,
   hideTitle = false,
   compactCard = false,
 }: {
-  isLoaded: boolean
   coreStack: CoreStackCategory[]
   dict: Dictionary
   lang: Locale
@@ -1133,10 +1049,7 @@ function CoreTechStack({
 
     return (
       <section
-        className={`-mt-5 transition-all duration-500 ease-out sm:-mt-9 ${
-          isLoaded ? "translate-y-0 opacity-100 blur-none" : "translate-y-2 opacity-0 blur-[4px]"
-        }`}
-        style={{ transitionDelay: "550ms" }}
+        className="-mt-5 sm:-mt-9"
       >
         <div className="relative flex min-h-[72px] flex-col justify-center gap-1.5 overflow-hidden rounded-lg bg-muted py-2" dir="ltr">
           <div className="pointer-events-none absolute inset-y-0 left-0 z-10 w-2 bg-gradient-to-r from-muted to-transparent" />
@@ -1183,10 +1096,7 @@ function CoreTechStack({
 
   return (
     <section
-      className={`flex flex-col gap-4 transition-all duration-500 ease-out ${
-        isLoaded ? "translate-y-0 opacity-100 blur-none" : "translate-y-2 opacity-0 blur-[4px]"
-      }`}
-      style={{ transitionDelay: "550ms" }}
+      className="flex flex-col gap-4"
     >
       {!hideTitle && (
         <div className="flex items-center justify-between">
@@ -1197,14 +1107,14 @@ function CoreTechStack({
       )}
 
       <div className="w-full">
-        <div className="grid w-full grid-cols-4 items-start gap-2">
+        <div className="grid w-full grid-cols-2 items-start gap-4 sm:grid-cols-4">
           {coreStack.map((cat) => (
             <div
               key={cat.category}
               className="h-full min-w-0 px-2 py-1"
             >
               <div className="mb-2">
-                <span className="text-[10px] tracking-wide text-muted-foreground/80 uppercase sm:text-[11px]">
+                <span className="text-[10px] tracking-wide text-muted-foreground uppercase sm:text-[11px]">
                   {cat.category}
                 </span>
               </div>
@@ -1216,12 +1126,12 @@ function CoreTechStack({
                       href={it.url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="group flex items-center gap-1.5 text-[11px] text-foreground/90 sm:text-[12px]"
+                      className="group flex min-h-6 items-center gap-1.5 text-xs text-foreground/90"
                       title={it.name}
                     >
-                      <TechLogo item={it} size={16} className="h-4 w-4" />
+                      <TechLogo item={it} size={16} className="size-4 shrink-0" />
                       <span
-                        className="px-0 transition-all duration-300 group-hover:bg-black group-hover:text-white group-hover:rounded-none dark:group-hover:bg-white dark:group-hover:text-black"
+                        className="min-w-0 break-words group-hover:underline group-focus-visible:underline"
                       >
                         {it.name}
                       </span>
@@ -1238,20 +1148,15 @@ function CoreTechStack({
 }
 
 function ImpactHighlights({
-  isLoaded,
   cards,
   lang,
 }: {
-  isLoaded: boolean
   cards: ImpactCard[]
   lang: Locale
 }) {
   return (
     <section
-      className={`-mt-5 flex flex-col gap-3 transition-all duration-500 ease-out sm:-mt-8 ${
-        isLoaded ? "translate-y-0 opacity-100 blur-none" : "translate-y-2 opacity-0 blur-[4px]"
-      }`}
-      style={{ transitionDelay: "525ms" }}
+      className="-mt-5 flex flex-col gap-3 sm:-mt-8"
     >
       <div className="grid grid-cols-1 items-stretch gap-3 sm:grid-cols-3">
         {cards.map((card) => {
@@ -1282,24 +1187,17 @@ function ImpactHighlights({
 }
 
 function BuildShowcaseCard({
-  isLoaded,
   card,
   lang,
 }: {
-  isLoaded: boolean
   card: ShowcaseCard
   lang: Locale
 }) {
   return (
-    <section
-      className={`transition-all duration-500 ease-out ${
-        isLoaded ? "translate-y-0 opacity-100 blur-none" : "translate-y-2 opacity-0 blur-[4px]"
-      }`}
-      style={{ transitionDelay: "600ms" }}
-    >
+    <section>
       <div className="overflow-hidden rounded-lg bg-muted">
         <div className="grid grid-cols-1 md:grid-cols-2">
-          <div className="flex min-h-[380px] flex-col p-4 sm:min-h-[460px] sm:p-5 md:min-h-0 md:overflow-y-auto">
+          <div className="flex min-w-0 flex-col p-5 sm:p-6">
             <Badge
               variant="secondary"
               className="mb-4 w-fit rounded-full border-0 bg-background/80 px-2.5 py-1 text-[11px] font-medium text-foreground shadow-none"
@@ -1307,17 +1205,17 @@ function BuildShowcaseCard({
               {card.tag}
             </Badge>
             <div className="max-w-xl space-y-3">
-              <h3 className={cn("text-lg font-semibold tracking-tight text-foreground sm:text-2xl", lang === "ar" && "font-thmanyah")}>
+              <h2 className={cn("text-balance text-lg font-semibold tracking-tight text-foreground sm:text-2xl", lang === "ar" && "font-thmanyah")}>
                 {card.title}
-              </h3>
-              <p className="text-sm leading-relaxed text-foreground">{card.description}</p>
+              </h2>
+              <p className="text-pretty text-sm leading-relaxed text-foreground">{card.description}</p>
             </div>
             <div className="flex-1" />
             <div className="mt-6 flex flex-wrap gap-2">
               {card.badges.map((badge) => (
                 <span
                   key={badge}
-                  className="cursor-default rounded-md bg-background px-2 py-0.5 text-xs text-foreground transition-all duration-200 hover:scale-105 hover:bg-background/80"
+                  className="rounded-md bg-background px-2 py-0.5 text-xs text-foreground"
                 >
                   {badge}
                 </span>
@@ -1339,167 +1237,19 @@ function BuildShowcaseCard({
   )
 }
 
-function ProjectsShowcaseCard({
-  isLoaded,
-  projectsCard,
-  lang,
-  uniformGrid = false,
-}: {
-  isLoaded: boolean
-  projectsCard: ProjectsCard
-  lang: Locale
-  uniformGrid?: boolean
-}) {
-  const projectImages = projectsCard.galleryImages
-    ? projectsCard.galleryImages.map((image) => ({ ...image, projectTitle: lang === "ar" ? "معرض الأعمال" : "Portfolio gallery" }))
-    : (lang === "ar" ? [...projectsCard.projects].reverse() : projectsCard.projects).flatMap((project) =>
-        project.images.map((image) => ({ ...image, projectTitle: project.title })),
-      )
-  const [selectedImage, setSelectedImage] = useState<(typeof projectImages)[number] | null>(null)
-  const [isLightboxVisible, setIsLightboxVisible] = useState(false)
-
-  useEffect(() => {
-    if (!selectedImage) return
-
-    const previousOverflow = document.body.style.overflow
-    document.body.style.overflow = "hidden"
-    const handleEscape = (event: KeyboardEvent) => {
-      if (event.key === "Escape") closeImage()
-    }
-    window.addEventListener("keydown", handleEscape)
-
-    return () => {
-      document.body.style.overflow = previousOverflow
-      window.removeEventListener("keydown", handleEscape)
-    }
-  }, [selectedImage])
-
-  const openImage = (image: (typeof projectImages)[number]) => {
-    setSelectedImage(image)
-    window.requestAnimationFrame(() => setIsLightboxVisible(true))
-  }
-
-  const closeImage = () => {
-    setIsLightboxVisible(false)
-    window.setTimeout(() => setSelectedImage(null), 180)
-  }
-
-  if (!projectImages.length) return null
-
-  return (
-    <div className="portfolio-gallery-bleed self-center" dir="ltr">
-    <section
-      id="projects"
-      className={`mx-auto w-[calc(100vw-2rem)] max-w-[1120px] scroll-mt-24 transition-all duration-500 ease-out sm:w-[calc(100vw-3rem)] lg:w-[calc(100vw-4rem)] ${
-        isLoaded ? "translate-y-0 opacity-100 blur-none" : "translate-y-2 opacity-0 blur-[4px]"
-      }`}
-      style={{ transitionDelay: "650ms" }}
-    >
-      <div className="space-y-2">
-        <div
-          className={cn(
-            "grid gap-3 sm:gap-4",
-            uniformGrid ? "grid-cols-3" : "grid-flow-dense grid-cols-2 auto-rows-[70px] sm:auto-rows-[82px]",
-          )}
-          dir="ltr"
-          aria-label={lang === "ar" ? "صور المشاريع" : "Project images"}
-        >
-          {projectImages.map((image, imageIndex) => {
-            const isVideo = image.src.endsWith(".mp4")
-
-            return (
-                <button
-                  type="button"
-                  key={`${image.projectTitle}-${image.src}-${imageIndex}`}
-                  onClick={() => openImage(image)}
-                  aria-label={lang === "ar" ? `عرض صورة ${image.projectTitle}` : `Open ${image.projectTitle} image`}
-                  className={cn(
-                    "group relative min-w-0 cursor-zoom-in overflow-hidden rounded-lg bg-muted text-start transition-transform duration-200 ease-out hover:z-10 hover:scale-[1.015] focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-offset-2",
-                    uniformGrid
-                      ? "aspect-square"
-                      : cn("row-span-4 min-h-[150px] sm:min-h-[210px]", imageIndex % 6 === 0 ? "row-span-6" : imageIndex % 4 === 0 ? "row-span-5" : imageIndex % 3 === 0 ? "row-span-3" : "row-span-4"),
-                  )}
-                >
-                  {isVideo ? (
-                    <video
-                      src={image.src}
-                      aria-label={image.alt}
-                      autoPlay
-                      muted
-                      loop
-                      playsInline
-                      preload="metadata"
-                      className="absolute inset-0 h-full w-full object-cover object-center"
-                    />
-                  ) : (
-                    <Image src={image.src} alt={image.alt} fill draggable={false} unoptimized={image.src.endsWith(".gif")} className="object-cover object-center" sizes={uniformGrid ? "(min-width: 1024px) 360px, 33vw" : "(min-width: 1024px) 38vw, 50vw"} />
-                  )}
-                </button>
-              )})}
-        </div>
-      </div>
-      {selectedImage && createPortal(
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-label={lang === "ar" ? `معاينة صورة ${selectedImage.projectTitle}` : `${selectedImage.projectTitle} image preview`}
-          onClick={closeImage}
-          className={cn(
-            "fixed inset-0 z-[100] flex cursor-zoom-out items-center justify-center bg-black/85 p-4 transition-opacity duration-200",
-            isLightboxVisible ? "opacity-100" : "opacity-0",
-          )}
-        >
-          <div
-            onClick={(event) => event.stopPropagation()}
-            className={cn(
-              "relative flex aspect-square w-[min(92vw,48rem)] cursor-default flex-col overflow-hidden rounded-lg bg-background transition-[transform,opacity] duration-200 ease-out",
-              isLightboxVisible ? "scale-100 opacity-100" : "scale-[0.97] opacity-0",
-            )}
-          >
-            <button
-              type="button"
-              onClick={closeImage}
-              className="absolute end-3 top-3 z-10 grid h-8 w-8 place-items-center rounded-full bg-background/85 text-foreground backdrop-blur-sm transition-colors hover:bg-background"
-              aria-label={lang === "ar" ? "إغلاق المعاينة" : "Close preview"}
-            >
-              <X className="h-4 w-4" />
-            </button>
-            <div className="relative aspect-square w-full">
-              {selectedImage.src.endsWith(".mp4") ? (
-                <video src={selectedImage.src} aria-label={selectedImage.alt} autoPlay muted loop playsInline controls className="h-full w-full object-contain" />
-              ) : (
-                <Image src={selectedImage.src} alt={selectedImage.alt} fill priority unoptimized={selectedImage.src.endsWith(".gif")} className="object-contain" sizes="92vw" />
-              )}
-            </div>
-          </div>
-        </div>,
-        document.body,
-      )}
-    </section>
-    </div>
-  )
-}
-
 function TestimonialCtaSection({
-  isLoaded,
   testimonialCta,
   lang,
   children,
 }: {
-  isLoaded: boolean
   testimonialCta: TestimonialCtaCard
   lang: Locale
   children?: React.ReactNode
 }) {
   return (
-    <section
-      className={`transition-all duration-500 ease-out ${
-        isLoaded ? "translate-y-0 opacity-100 blur-none" : "translate-y-2 opacity-0 blur-[4px]"
-      }`}
-      style={{ transitionDelay: "700ms" }}
-    >
+    <section>
       <div className="space-y-10 text-center sm:space-y-12">
-        <div className="overflow-hidden rounded-lg bg-[#1063ff] text-center">
+        <div className="overflow-hidden rounded-lg bg-[#1063ff] text-center text-white">
           <div className="flex flex-col items-center gap-6 p-5 sm:p-7">
             <div>
               <Badge
@@ -1508,20 +1258,20 @@ function TestimonialCtaSection({
               >
                 {testimonialCta.quoteTag}
               </Badge>
-              <p className={cn("mt-4 max-w-2xl text-xl font-normal leading-relaxed text-white sm:text-2xl", lang === "ar" && "font-thmanyah")}>
+              <p className={cn("mt-4 max-w-2xl text-pretty text-xl font-normal leading-relaxed sm:text-2xl", lang === "ar" && "font-thmanyah")}>
                 “{testimonialCta.quote}”
               </p>
               <div className="mt-8 flex items-center justify-center gap-3 sm:mt-10">
                 <Image
                   src={testimonialCta.avatarSrc}
-                  alt={testimonialCta.avatarAlt}
+                  alt=""
                   width={40}
                   height={40}
                   className="h-10 w-10 rounded-full object-cover ring-1 ring-white/25"
                 />
                 <div className="space-y-0.5">
-                  <p className="text-sm font-normal text-white">{testimonialCta.author}</p>
-                  <p className="text-sm text-white/75">{testimonialCta.role}</p>
+                  <p className="text-sm font-medium">{testimonialCta.author}</p>
+                  <p className="text-sm text-white">{testimonialCta.role}</p>
                 </div>
               </div>
             </div>
@@ -1532,15 +1282,15 @@ function TestimonialCtaSection({
 
         <div className="flex min-h-[220px] w-full flex-col items-center justify-center overflow-hidden rounded-lg bg-muted p-7 text-center sm:min-h-[260px] sm:p-10">
           <div className="relative z-10 flex flex-col items-center gap-4">
-            <h3 className={cn("text-xl font-normal leading-relaxed tracking-tight text-foreground sm:text-2xl", lang === "ar" && "font-thmanyah")}>
+            <h2 className={cn("text-balance text-xl font-normal leading-relaxed tracking-tight text-foreground sm:text-2xl", lang === "ar" && "font-thmanyah")}>
               {testimonialCta.ctaTitle}
-            </h3>
+            </h2>
             <div className="flex flex-row flex-wrap justify-center gap-3">
               <Button asChild className="h-[32px] rounded-[99px] px-3 py-1 text-[13px] font-medium">
                 <a href={testimonialCta.primaryHref}>{testimonialCta.primaryLabel}</a>
               </Button>
-              <Button asChild variant="outline" className="h-[32px] rounded-[99px] border-0 bg-white px-3 py-1 text-[13px] font-medium text-black hover:bg-white/90 hover:text-black">
-                <a href={testimonialCta.secondaryHref} className="text-black">
+              <Button asChild variant="outline" className="h-8 rounded-full px-3 text-[13px]">
+                <a href={testimonialCta.secondaryHref}>
                   {testimonialCta.secondaryLabel}
                 </a>
               </Button>
@@ -1555,22 +1305,17 @@ function TestimonialCtaSection({
 
 
 function Achievements({
-  isLoaded,
   achievements,
   dict,
   lang,
 }: {
-  isLoaded: boolean
   achievements: Dictionary["achievements"]
   dict: Dictionary
   lang: Locale
 }) {
   return (
     <div
-      className={`flex flex-col gap-6 transition-all duration-500 ease-out ${
-        isLoaded ? "translate-y-0 opacity-100 blur-none" : "translate-y-2 opacity-0 blur-[4px]"
-      }`}
-      style={{ transitionDelay: "600ms" }}
+      className="flex flex-col gap-6"
     >
       <h2 className={`text-sm text-muted-foreground ${lang === "ar" ? "" : "uppercase"}`}>{dict.sections.achievements}</h2>
       <div className="flex flex-col gap-6">
@@ -1590,22 +1335,17 @@ function Achievements({
 }
 
 function Certifications({
-  isLoaded,
   certifications,
   dict,
   lang,
 }: {
-  isLoaded: boolean
   certifications: Dictionary["certifications"]
   dict: Dictionary
   lang: Locale
 }) {
   return (
     <div
-      className={`flex flex-col gap-6 transition-all duration-500 ease-out ${
-        isLoaded ? "translate-y-0 opacity-100 blur-none" : "translate-y-2 opacity-0 blur-[4px]"
-      }`}
-      style={{ transitionDelay: "650ms" }}
+      className="flex flex-col gap-6"
     >
       <h2 className={`text-sm text-muted-foreground ${lang === "ar" ? "" : "uppercase"}`}>{dict.sections.certifications}</h2>
       <div className="flex flex-col gap-6">
@@ -1625,22 +1365,17 @@ function Certifications({
 }
 
 function Projects({
-  isLoaded,
   projects,
   dict,
   lang,
 }: {
-  isLoaded: boolean
   projects: Dictionary["projects"]
   dict: Dictionary
   lang: Locale
 }) {
   return (
     <div
-      className={`flex flex-col gap-6 transition-all duration-500 ease-out ${
-        isLoaded ? "translate-y-0 opacity-100 blur-none" : "translate-y-2 opacity-0 blur-[4px]"
-      }`}
-      style={{ transitionDelay: "700ms" }}
+      className="flex flex-col gap-6"
     >
       <h2 className={`text-sm text-muted-foreground ${lang === "ar" ? "" : "uppercase"}`}>{dict.sections.projects}</h2>
       <div className="flex flex-col gap-6">
@@ -1682,39 +1417,27 @@ function Projects({
 }
 
 function Articles({
-  isLoaded,
   articles,
   lang,
   dict,
-  hideTitle = false,
+  primaryHeading = false,
 }: {
-  isLoaded: boolean
   articles: Dictionary["articles"]
   lang: Locale
   dict: Dictionary
-  hideTitle?: boolean
+  primaryHeading?: boolean
 }) {
   const enabledArticles = articles.filter((article) => article.enabled)
-  const [hoveredId, setHoveredId] = useState<number | null>(null)
+  const Heading = primaryHeading ? "h1" : "h2"
   const [navigatingArticleId, setNavigatingArticleId] = useState<number | null>(null)
 
   return (
-    <div
-      id="articles"
-      className={`flex flex-col gap-6 transition-all duration-500 ease-out ${
-        isLoaded ? "translate-y-0 opacity-100 blur-none" : "translate-y-2 opacity-0 blur-[4px]"
-      }`}
-      style={{ transitionDelay: "750ms" }}
-    >
-      {!hideTitle && (
-        <h2 className={cn("text-xl font-semibold tracking-tight text-foreground sm:text-2xl", lang === "ar" && "font-thmanyah")}>
-          {dict.sections.articles}
-        </h2>
-      )}
-      <div className="flex flex-col gap-0">
+    <section id="articles" tabIndex={-1} className="flex scroll-mt-24 flex-col gap-3 focus:outline-none">
+      <Heading className={cn("text-lg font-semibold tracking-tight text-foreground sm:text-xl", lang === "ar" && "font-thmanyah")}>
+        {dict.sections.articles}
+      </Heading>
+      <div className="flex flex-col divide-y divide-border">
         {enabledArticles.map((article) => {
-          const isHovered = hoveredId === article.id
-          const isDimmed = hoveredId !== null && !isHovered
           const isNavigating = navigatingArticleId === article.id
 
           return (
@@ -1727,27 +1450,19 @@ function Articles({
                 }
               }}
               aria-busy={isNavigating}
-              className={cn(
-                "group flex items-center justify-between px-1.5 py-1 text-sm transition-colors",
-                "text-muted-foreground",
-                isDimmed && "opacity-40"
-              )}
-              onMouseEnter={() => setHoveredId(article.id)}
-              onMouseLeave={() => setHoveredId(null)}
-              onFocus={() => setHoveredId(article.id)}
-              onBlur={() => setHoveredId(null)}
+              className="group flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 rounded-sm px-1.5 py-2.5 text-sm transition-colors hover:bg-muted"
             >
-              <span className="flex-1 truncate font-medium transition-colors group-hover:text-primary">
+              <span className="min-w-0 flex-1 basis-48 text-pretty font-medium text-foreground">
                 {article.topic}
               </span>
-              <span className="ms-4 flex shrink-0 items-center gap-2 text-xs font-medium text-muted-foreground transition-colors group-hover:text-primary">
-                {isNavigating ? <LoaderCircle className="h-3.5 w-3.5 animate-spin" aria-hidden="true" /> : null}
-                <span>{article.date}</span>
+              <span className="flex shrink-0 items-center gap-2 text-xs text-muted-foreground tabular-nums">
+                {isNavigating ? <LoaderCircle className="size-3.5 motion-safe:animate-spin" aria-hidden="true" /> : null}
+                {article.date}
               </span>
             </Link>
           )
         })}
       </div>
-    </div>
+    </section>
   )
 }

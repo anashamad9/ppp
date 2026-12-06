@@ -1,7 +1,9 @@
 import type { Metadata } from "next"
 import Link from "next/link"
+import { JsonLd } from "@/components/json-ld"
 import type { Locale } from "@/i18n-config"
-import { PERSON_NAME_AR, PERSON_NAME_EN, SITE_EMAIL, SITE_URL } from "@/lib/site"
+import { pageMetadata, personId, personSchema } from "@/lib/seo"
+import { CV_PATHS, PERSON_NAME_AR, PERSON_NAME_EN, SITE_EMAIL, SITE_URL, profileUrls } from "@/lib/site"
 import { cvContent } from "./content"
 import { PrintButton } from "./print-button"
 import styles from "./cv.module.css"
@@ -41,23 +43,26 @@ const labels = {
   },
 }
 
-const cvPaths = { en: "/cv", ar: "/ar/cv" }
+const cvUrls = { en: SITE_URL + CV_PATHS.en, ar: SITE_URL + CV_PATHS.ar }
 const phone = "+962795874662"
 const profiles = [
-  { name: "LinkedIn", url: "https://www.linkedin.com/in/anas-hamad1909", label: "linkedin.com/in/anas-hamad1909" },
-  { name: "GitHub", url: "https://github.com/anashamad9", label: "github.com/anashamad9" },
+  { name: "LinkedIn", url: profileUrls.linkedin, label: "linkedin.com/in/anas-hamad1909" },
+  { name: "GitHub", url: profileUrls.github, label: "github.com/anashamad9" },
 ]
 
 export function cvMetadata(lang: Locale): Metadata {
-  const { name, role } = labels[lang]
-  const title = lang === "ar" ? `${name} | السيرة الذاتية` : `${name} | CV`
+  const { name, role, location } = labels[lang]
+  const title = lang === "ar" ? `السيرة الذاتية | ${name}` : `${name} | AI & Machine Learning Engineer CV`
 
-  return {
+  return pageMetadata({
+    lang,
     title,
-    description: `${role}. ${cvContent[lang].summary}`,
-    metadataBase: new URL(SITE_URL),
-    alternates: { canonical: cvPaths[lang], languages: { ...cvPaths, "x-default": cvPaths.en } },
-  }
+    description: lang === "ar"
+      ? `السيرة الذاتية لأنس حمد، ${role} في ${location}. الخبرة العملية والمشاريع والمهارات التقنية.`
+      : `${name}'s CV. ${role} in ${location}. Work experience, machine learning projects, education, and technical skills.`,
+    url: cvUrls[lang],
+    languages: cvUrls,
+  })
 }
 
 export function CvDocument({ lang }: { lang: Locale }) {
@@ -68,15 +73,25 @@ export function CvDocument({ lang }: { lang: Locale }) {
 
   return (
     <div className={styles.page} lang={lang} dir={isArabic ? "rtl" : "ltr"}>
+      <JsonLd data={{ "@graph": [
+        personSchema(lang),
+        {
+          "@type": "ProfilePage",
+          url: cvUrls[lang],
+          name: `${copy.name} | ${isArabic ? "السيرة الذاتية" : "CV"}`,
+          inLanguage: lang,
+          mainEntity: { "@id": personId },
+        },
+      ] }} />
       <nav className={styles.actions} aria-label={copy.navigation}>
         <Link href={`/${lang}`}>{copy.home}</Link>
-        <Link href={cvPaths[otherLang]} lang={otherLang} hrefLang={otherLang}>
+        <Link href={CV_PATHS[otherLang]} lang={otherLang} hrefLang={otherLang}>
           {isArabic ? "English" : "العربية"}
         </Link>
         <PrintButton className={styles.print} label={copy.print} />
       </nav>
 
-      <main className={styles.document} aria-labelledby="cv-name">
+      <main id="main-content" tabIndex={-1} className={styles.document} aria-labelledby="cv-name">
         <header className={styles.header}>
           <h1 id="cv-name">{copy.name}</h1>
           <p className={styles.role}>{copy.role}</p>

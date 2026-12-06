@@ -1,5 +1,5 @@
 .intro {
-  --intro-duration: 1s;
+  --intro-duration: 720ms;
   --reveal-direction: to right;
   --reveal-start: right;
   --reveal-end: left;

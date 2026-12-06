@@ -1,66 +1,26 @@
 import type { MetadataRoute } from "next"
-import { SITE_URL } from "@/lib/site"
-import enDictionary from "@/dictionaries/en.json"
-import arDictionary from "@/dictionaries/ar.json"
+import { i18n } from "@/i18n-config"
+import { articleAlternates, enabledArticleIds } from "@/lib/article-catalog"
+import { languageAlternates } from "@/lib/seo"
+import { BUILD_URLS, CV_PATHS, SITE_URL, personalUrl, personalUrls } from "@/lib/site"
+import { isBuildSiteRequest } from "@/lib/site-url.server"
 
-const featuredArticleIds = new Set([11, 8, 7, 1])
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  if (await isBuildSiteRequest()) {
+    const languages = languageAlternates({ ...BUILD_URLS, "x-default": BUILD_URLS.ar })
+    return i18n.locales.map((lang) => ({ url: BUILD_URLS[lang], alternates: { languages } }))
+  }
 
-export default function sitemap(): MetadataRoute.Sitemap {
-  const now = new Date()
-  const articleUrls = [
-    ...enDictionary.articles.filter((article) => article.enabled).map((article) => ({
-      url: `${SITE_URL}/en/articles/${article.id}`,
-      lastModified: now,
-      changeFrequency: "monthly" as const,
-      priority: featuredArticleIds.has(article.id) ? 0.85 : 0.45,
+  const cvUrls = { en: SITE_URL + CV_PATHS.en, ar: SITE_URL + CV_PATHS.ar }
+  return i18n.locales.flatMap((lang) => [
+    ...["", "/articles", "/card"].map((path) => ({
+      url: personalUrl(lang, path),
+      alternates: { languages: languageAlternates(personalUrls(path)) },
     })),
-    ...arDictionary.articles.filter((article) => article.enabled).map((article) => ({
-      url: `${SITE_URL}/ar/articles/${article.id}`,
-      lastModified: now,
-      changeFrequency: "monthly" as const,
-      priority: featuredArticleIds.has(article.id) ? 0.85 : 0.45,
+    { url: cvUrls[lang], alternates: { languages: languageAlternates(cvUrls) } },
+    ...enabledArticleIds(lang).map((id) => ({
+      url: personalUrl(lang, `/articles/${id}`),
+      alternates: { languages: languageAlternates(articleAlternates(id)) },
     })),
-  ]
-
-  return [
-    {
-      url: `${SITE_URL}/en`,
-      lastModified: now,
-      changeFrequency: "weekly",
-      priority: 1,
-    },
-    {
-      url: `${SITE_URL}/ar`,
-      lastModified: now,
-      changeFrequency: "weekly",
-      priority: 1,
-    },
-    {
-      url: `${SITE_URL}/en/build`,
-      lastModified: now,
-      changeFrequency: "monthly",
-      priority: 0.75,
-    },
-    {
-      url: `${SITE_URL}/ar/build`,
-      lastModified: now,
-      changeFrequency: "monthly",
-      priority: 0.75,
-    },
-    ...articleUrls,
-    { url: `${SITE_URL}/cv` },
-    { url: `${SITE_URL}/ar/cv` },
-    {
-      url: `${SITE_URL}/en/resume`,
-      lastModified: now,
-      changeFrequency: "monthly",
-      priority: 0.4,
-    },
-    {
-      url: `${SITE_URL}/ar/resume`,
-      lastModified: now,
-      changeFrequency: "monthly",
-      priority: 0.4,
-    },
-  ]
+  ])
 }

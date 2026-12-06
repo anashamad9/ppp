@@ -1,80 +1,47 @@
 import type { Metadata } from "next"
-import type { Locale } from "@/i18n-config"
+import { notFound } from "next/navigation"
+import { JsonLd } from "@/components/json-ld"
+import { isLocale, type Locale } from "@/i18n-config"
 import { getDictionary } from "@/lib/dictionaries"
-import {
-  BUILD_PERSON_NAME_AR,
-  PERSON_NAME_AR,
-  PERSON_NAME_AR_STYLED,
-  PERSON_NAME_EN,
-  SITE_EMAIL,
-} from "@/lib/site"
-import { getRequestSiteUrl } from "@/lib/site-url.server"
+import { pageMetadata, personId, personSchema, websiteSchema } from "@/lib/seo"
+import { BUILD_PERSON_NAME_AR, BUILD_SITE_URL, BUILD_URLS, PERSON_NAME_AR, PERSON_NAME_EN, SITE_EMAIL } from "@/lib/site"
 import NameIntro from "../name-intro"
 import PortfolioClient from "../portfolio-client"
 
-export async function generateMetadata({ params }: { params: Promise<{ lang: string }> }): Promise<Metadata> {
-  const { lang: langParam } = await params
-  const lang = langParam as Locale
-  const isArabic = lang === "ar"
-  const siteUrl = await getRequestSiteUrl()
-  const title = isArabic ? "أنس حمد | مهندس ذكاء اصطناعي ومنتجات تقنية" : "Anas Hamad | AI and Product Engineer"
-  const description = isArabic
-    ? "أنس حمد مهندس ذكاء اصطناعي ومنتجات تقنية يساعد الشركات الناشئة والمستقلين والأعمال على بناء مواقع، تطبيقات، منصات SaaS، لوحات تحكم، وأنظمة مخصصة."
-    : "Anas Hamad is an AI and Product Engineer helping startups, freelancers, and businesses build websites, apps, SaaS platforms, dashboards, and custom systems."
-  const canonical = `/${lang}/build`
-  const image = isArabic ? "/Arabic%20Anas%20Hamad.png" : "/English%20Anas%20Hamad.png"
+const buildCopy = {
+  en: {
+    title: "AI & Software Development in Jordan | Anas Hamad",
+    description: "Anas Hamad builds AI assistants, web apps, and automation for startups and businesses. AI and software development services based in Amman, Jordan.",
+    image: "/English%20Anas%20Hamad.png",
+  },
+  ar: {
+    title: "تطوير برمجيات وحلول ذكاء اصطناعي في الأردن | أنس حمد",
+    description: "يطوّر أنس حمد تطبيقات الويب ومساعدي الذكاء الاصطناعي وحلول الأتمتة للشركات وروّاد الأعمال من عمّان، الأردن.",
+    image: "/Arabic%20Anas%20Hamad.png",
+  },
+} satisfies Record<Locale, { title: string; description: string; image: string }>
 
+export async function generateMetadata({ params }: { params: Promise<{ lang: string }> }): Promise<Metadata> {
+  const { lang } = await params
+  if (!isLocale(lang)) notFound()
+
+  const copy = buildCopy[lang]
   return {
-    title,
-    description,
-    keywords: isArabic
-      ? ["أنس حمد", "مطور مواقع", "مطور منتجات تقنية", "تطوير مواقع", "تطوير تطبيقات", "SaaS", "لوحات تحكم"]
-      : ["Anas Hamad", "Product Developer", "Website Developer", "Web Development", "App Development", "SaaS", "Dashboards"],
-    robots: {
-      index: true,
-      follow: true,
-    },
-    alternates: {
-      canonical,
-      languages: {
-        en: "/en/build",
-        ar: "/ar/build",
-        "x-default": "/ar/build",
-      },
-    },
-    openGraph: {
-      type: "website",
-      url: canonical,
-      title,
-      description,
-      siteName: "Anas Hamad",
-      locale: isArabic ? "ar_JO" : "en_US",
-      images: [
-        {
-          url: `${siteUrl}${image}`,
-          width: 1200,
-          height: 630,
-          alt: "Anas Hamad",
-        },
-      ],
-    },
-    twitter: {
-      card: "summary_large_image",
-      title,
-      description,
-      images: [image],
-    },
-    icons: {
-      icon: "/images/build-favicon.png",
-      apple: "/images/build-favicon.png",
-    },
+    ...pageMetadata({
+      lang,
+      title: copy.title,
+      description: copy.description,
+      url: BUILD_URLS[lang],
+      languages: { ...BUILD_URLS, "x-default": BUILD_URLS.ar },
+      image: { url: BUILD_SITE_URL + copy.image, width: 783, height: 411, alt: lang === "ar" ? PERSON_NAME_AR : PERSON_NAME_EN },
+    }),
+    icons: { icon: "/images/build-favicon.png", apple: "/images/build-favicon.png" },
   }
 }
 
 export default async function BuildPage({ params }: { params: Promise<{ lang: string }> }) {
-  const { lang: langParam } = await params
-  const lang = langParam as Locale
-  const siteUrl = await getRequestSiteUrl()
+  const { lang } = await params
+  if (!isLocale(lang)) notFound()
   const dict = await getDictionary(lang)
   const displayName = lang === "ar" ? BUILD_PERSON_NAME_AR : dict.header.name
   const role = lang === "ar" ? "مهندس ذكاء اصطناعي ومنتجات تقنية" : "AI and Product Engineer"
@@ -135,7 +102,7 @@ export default async function BuildPage({ params }: { params: Promise<{ lang: st
       ? {
           tag: "تصميم وتطوير المنتجات",
           title: "منتجات رقمية يسهل استخدامها وتطويرها",
-          description: "أحدّد معك ما يحتاج إليه المشروع، ثم أصمّم وأطوّر ما يناسبه، سواء كان موقعًا لعملائك أو تطبيقًا أو أداة لفريقك. وأستخدم الأتمتة والذكاء الاصطناعي حين يختصران خطوات العمل.",
+          description: "من عمّان، الأردن، أصمّم وأطوّر مواقع وتطبيقات ويب ومساعدي ذكاء اصطناعي للشركات وروّاد الأعمال. وأستخدم التعلّم الآلي والأتمتة حين يختصران خطوات العمل.",
           badges: ["استراتيجية المنتج", "تصميم تجربة المستخدم", "التطوير", "الإطلاق"],
           imageSrc: "/first-card/5th image.webp",
           imageAlt: "شاشة تعرض موقعًا إلى جانب محرّر الشفرة البرمجية",
@@ -143,7 +110,7 @@ export default async function BuildPage({ params }: { params: Promise<{ lang: st
       : {
           tag: "Product design and development",
           title: "Digital products that are easy to use and build on",
-          description: "I work with you to define what the project needs, then design and build it, whether it’s a website for your customers, an app, or a tool for your team. I use automation and AI where they reduce manual work.",
+          description: "From Amman, Jordan, I design and build websites, web apps, and AI assistants for startups and businesses. I use machine learning and automation where they reduce manual work.",
           badges: ["Product Strategy", "UX Design", "Development", "Launch"],
           imageSrc: "/first-card/5th image.webp",
           imageAlt: "Monitor displaying a website beside a code editor",
@@ -205,26 +172,36 @@ export default async function BuildPage({ params }: { params: Promise<{ lang: st
           },
         ]
   const galleryImages = [
-    "ezgif-8c16a00faa31ff7f.mp4",
-    "Group 195.png",
-    "Group 196.png",
-    "Group 197.png",
-    "Group 198.png",
-    "Group 199.png",
-    "ezgif-83e41f1bc1b5ca40.mp4",
-    "Group 200.png",
-    "Group 201.png",
-    "Group 202.png",
-    "ee33.png",
-    "Group 204.png",
-    "Group 205.png",
-    "Group 206.png",
-    "Group 207.png",
-    "Group 208.png",
-  ].map((filename, index) => ({
-    src: `/mew%20images/${encodeURIComponent(filename)}`,
-    alt: lang === "ar" ? `صورة من معرض الأعمال ${index + 1}` : `Portfolio gallery image ${index + 1}`,
-  }))
+    ["ezgif-8c16a00faa31ff7f.mp4", "Fieldnote", "مفكرة الميدان"],
+    ["Group 195.png", "Atlas Studio", "استوديو أطلس"],
+    ["Group 196.png", "Signal Desk", "مكتب الإشارات"],
+    ["Group 197.png", "Harbor Metrics", "مؤشرات المرفأ"],
+    ["Group 198.png", "Course Lane", "مسار التعلّم"],
+    ["Group 199.png", "Ledger Room", "دفتر العمليات"],
+    ["ezgif-83e41f1bc1b5ca40.mp4", "Stilltime", "وقت هادئ"],
+    ["Group 200.png", "Nightshift Console", "لوحة المناوبة"],
+    ["Group 201.png", "Formline", "مسار النماذج"],
+    ["Group 202.png", "Queueboard", "لوحة الانتظار"],
+    ["ee33.png", "Golden Hour", "الساعة الذهبية"],
+    ["Group 204.png", "Relay Studio", "استوديو رِلاي"],
+    ["Group 205.png", "Maple Workspace", "مساحة مابل"],
+    ["Group 206.png", "Northstar Labs", "مختبر النجم القطبي"],
+    ["Group 207.png", "Clearpath", "مسار واضح"],
+    ["Group 208.png", "Cornerstone", "حجر الأساس"],
+  ].map(([filename, enTitle, arTitle]) => {
+    const isVideo = filename.endsWith(".mp4")
+    const src = `/mew%20images/${encodeURIComponent(filename)}`
+    const title = lang === "ar" ? arTitle : enTitle
+
+    return {
+      src,
+      title,
+      alt: lang === "ar"
+        ? `${isVideo ? "فيديو" : "صورة"} لمشروع ${title}`
+        : `${title} ${isVideo ? "video" : "image"}`,
+      poster: isVideo ? src.replace(/\.mp4$/, ".webp") : undefined,
+    }
+  })
 
   const projectsCard =
     lang === "ar"
@@ -409,32 +386,39 @@ export default async function BuildPage({ params }: { params: Promise<{ lang: st
           secondaryHref: "https://wa.me/962795874662",
         }
 
-  const personJsonLd = {
-    "@context": "https://schema.org",
-    "@type": "Person",
-    name: PERSON_NAME_EN,
-    alternateName: [PERSON_NAME_AR, PERSON_NAME_AR_STYLED, dict.header.name],
-    url: `${siteUrl}/${lang}/build`,
-    image: `${siteUrl}/Anas%20Hamad.png`,
-    jobTitle: role,
-    sameAs: [
-      "https://x.com/buildanas?s=11&t=xHJPYPOInZK-SWRzKy7yWA",
-      "https://www.instagram.com/buildanas?igsh=MW9lc2ltaWI3dTc0ZQ%3D%3D&utm_source=qr",
-      "https://www.linkedin.com/in/anas-hamad1909",
-    ],
-    email: SITE_EMAIL,
-  }
+  const copy = buildCopy[lang]
+  const url = BUILD_URLS[lang]
 
   return (
     <>
       <NameIntro name={displayName} lang={lang} />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(personJsonLd) }} />
+      <JsonLd data={{ "@graph": [
+        websiteSchema(BUILD_SITE_URL),
+        personSchema(lang),
+        {
+          "@type": "WebPage",
+          "@id": `${url}#page`,
+          url,
+          name: copy.title,
+          description: copy.description,
+          inLanguage: lang,
+          isPartOf: { "@id": `${BUILD_SITE_URL}/#website` },
+          mainEntity: {
+            "@type": "Service",
+            name: lang === "ar" ? "تطوير برمجيات وحلول ذكاء اصطناعي" : "AI and software development",
+            description: copy.description,
+            url,
+            provider: { "@id": personId },
+            areaServed: { "@type": "Country", name: "Jordan" },
+          },
+        },
+      ] }} />
       <PortfolioClient
         dict={{ ...dict, articles: [] }}
         lang={lang}
         headerName={lang === "ar" ? displayName : undefined}
         headerRole={role}
-        avatarSrc="/Anas%20Hamad.png"
+        avatarSrc="/images/build-profile.webp"
         hideExperience
         hideArticles
         topTags={topTags}

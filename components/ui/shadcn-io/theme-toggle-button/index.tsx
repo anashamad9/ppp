@@ -39,6 +39,11 @@ export const ThemeToggleButton = ({
 }: ThemeToggleButtonProps) => {
   
   const handleClick = useCallback(() => {
+    if (!('startViewTransition' in document) || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      onClick?.();
+      return;
+    }
+
     document.documentElement.dataset.themeSwitching = 'true';
     window.setTimeout(() => {
       delete document.documentElement.dataset.themeSwitching;
@@ -68,7 +73,7 @@ export const ThemeToggleButton = ({
             animation: none;
           }
           ::view-transition-new(root) {
-            animation: circle-expand 0.4s ease-out;
+            animation: circle-expand 0.28s ease-out;
             transform-origin: ${positions[start]};
           }
           @keyframes circle-expand {
@@ -221,7 +226,7 @@ export const ThemeToggleButton = ({
 // Export a helper hook for using with View Transitions API
 export const useThemeTransition = () => {
   const startTransition = useCallback((updateFn: () => void) => {
-    if ('startViewTransition' in document) {
+    if ('startViewTransition' in document && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       (document as any).startViewTransition(updateFn);
     } else {
       updateFn();
