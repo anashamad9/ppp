@@ -412,7 +412,9 @@ function Header({
       <div className={cn("flex items-center", !compact && "gap-2.5 sm:gap-3")}>
         <div
           className={cn(
-            "shrink-0 overflow-hidden rounded-xl [view-transition-name:none] motion-safe:transition-transform motion-safe:duration-300 motion-safe:ease-out motion-safe:[@media(hover:hover)]:hover:scale-105",
+            "group/avatar shrink-0 overflow-hidden rounded-[50%] [view-transition-name:none]",
+            "[@media(hover:hover)]:hover:rounded-[16%] motion-safe:[@media(hover:hover)]:hover:scale-105",
+            "motion-safe:transition-[border-radius,transform] motion-safe:duration-300 motion-safe:ease-out",
             compact ? "size-14 sm:size-[72px]" : "size-[72px]",
           )}
         >
@@ -422,7 +424,10 @@ function Header({
             width={80}
             height={80}
             priority
-            className={cn("size-full object-cover", cropCircularAvatar && "scale-[1.32]")}
+            className={cn(
+              "size-full object-cover",
+              cropCircularAvatar && "[@media(hover:hover)]:group-hover/avatar:scale-[1.32] motion-safe:transition-transform motion-safe:duration-300 motion-safe:ease-out",
+            )}
           />
         </div>
         {compact && <h1 className="sr-only">{dict.header.name}</h1>}
