@@ -26,6 +26,12 @@
   align-items: center;
 }
 
+@media screen and (max-width: 60rem) {
+  .page {
+    padding-block-start: max(3.5rem, calc(env(safe-area-inset-top) + 3rem));
+  }
+}
+
 @media screen and (max-width: 32rem) {
   .actions {
     margin-block-end: 2rem;

@@ -34,7 +34,7 @@ export function BadgePage({ lang }: { lang: "en" | "ar" }) {
   const showScene = useSyncExternalStore(subscribeToMotion, () => !window.matchMedia(reducedMotionQuery).matches, () => false)
   const fallback = (
     <div className="grid h-full place-items-center p-5">
-      <div className="w-full max-w-xs rounded-xl bg-zinc-950 p-6 text-start text-white shadow-xl">
+      <div className="w-full max-w-xs rounded-xl bg-zinc-950 p-6 text-start text-white shadow-xl dark:bg-zinc-900">
         <p className="text-balance text-2xl font-semibold">{name}</p>
         <p className="mt-1 text-pretty text-sm text-zinc-300">{role}</p>
       </div>
@@ -42,7 +42,7 @@ export function BadgePage({ lang }: { lang: "en" | "ar" }) {
   )
 
   return (
-    <main id="main-content" tabIndex={-1} className="flex min-h-svh w-full flex-col bg-white text-zinc-950 focus:outline-none">
+    <main id="main-content" tabIndex={-1} className="flex min-h-svh w-full flex-col bg-background text-foreground focus:outline-none">
       <h1 className="sr-only">{arabic ? `بطاقة التواصل مع ${name}` : `${name} digital card`}</h1>
       <div className="relative min-h-60 flex-1" aria-hidden="true">
         <div className="absolute inset-0">
@@ -56,7 +56,7 @@ export function BadgePage({ lang }: { lang: "en" | "ar" }) {
       <nav
         aria-label={arabic ? "تواصل مع أنس" : "Contact Anas"}
         dir={arabic ? "rtl" : "ltr"}
-        className="flex shrink-0 flex-wrap items-center justify-center gap-2 px-3 pb-[max(24px,env(safe-area-inset-bottom))] pt-3 [&_a:focus-visible]:ring-zinc-800 [&_a:focus-visible]:ring-offset-white"
+        className="flex shrink-0 flex-wrap items-center justify-center gap-2 px-3 pb-[max(24px,env(safe-area-inset-bottom))] pt-3"
       >
         <Button asChild className="h-11 rounded-full border-0 bg-[#25D366] px-3 text-[13px] text-black hover:bg-[#25D366]/90 sm:h-9">
           <a href="https://wa.me/962795874662" target="_blank" rel="noopener noreferrer"><SiWhatsapp className="h-3.5 w-3.5" />{arabic ? "واتساب" : "WhatsApp"}</a>

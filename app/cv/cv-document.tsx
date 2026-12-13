@@ -67,7 +67,6 @@ export function cvMetadata(lang: Locale): Metadata {
 
 export function CvDocument({ lang }: { lang: Locale }) {
   const isArabic = lang === "ar"
-  const otherLang = isArabic ? "en" : "ar"
   const copy = labels[lang]
   const { summary, skills, experience, projects, education, certifications, awards, languages } = cvContent[lang]
 
@@ -85,9 +84,6 @@ export function CvDocument({ lang }: { lang: Locale }) {
       ] }} />
       <nav className={styles.actions} aria-label={copy.navigation}>
         <Link href={`/${lang}`}>{copy.home}</Link>
-        <Link href={CV_PATHS[otherLang]} lang={otherLang} hrefLang={otherLang}>
-          {isArabic ? "English" : "العربية"}
-        </Link>
         <PrintButton className={styles.print} label={copy.print} />
       </nav>
 

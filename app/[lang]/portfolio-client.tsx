@@ -15,8 +15,8 @@ import Link from "next/link"
 import type { Locale } from "@/i18n-config"
 import type { getDictionary } from "@/lib/dictionaries"
 import { ArticleFooter } from "@/components/article-footer"
-import { SiteNavigation } from "@/components/site-navigation"
 import { ProjectGallery, type ProjectImage } from "./project-gallery"
+import { profileUrls } from "@/lib/site"
 import { cn } from "@/lib/utils"
 import { usePortalFontVars } from "@/hooks/use-portal-font-vars"
 import {
@@ -32,7 +32,6 @@ import {
   Trophy,
   BookOpen,
   ChevronDown,
-  Linkedin,
   Bot,
   Award,
   Check,
@@ -67,6 +66,7 @@ import {
   SiTypescript,
   SiVercel,
   SiWhatsapp,
+  SiX,
 } from "@icons-pack/react-simple-icons"
 
 const nameTypography = "min-w-0 text-lg font-semibold tracking-tight text-foreground sm:text-2xl"
@@ -254,10 +254,10 @@ export default function PortfolioClient({
       tabIndex={-1}
       className={cn(
         "flex flex-col items-center bg-background focus:outline-none",
-        compactHome ? "min-h-svh justify-start px-4 pb-10 pt-6 sm:justify-center sm:px-6 sm:py-10" : "pb-8",
+        compactHome ? "min-h-svh justify-start px-4 pb-10 pt-14 sm:justify-center sm:px-6 sm:py-10" : "pb-8",
       )}
     >
-      <div className={cn("w-full bg-background", compactHome ? "" : "px-4 pt-8 sm:px-6 sm:pt-10 md:px-8 md:pt-12")}>
+      <div className={cn("w-full bg-background", compactHome ? "" : "px-4 pt-14 sm:px-6 sm:pt-10 md:px-8 md:pt-12")}>
         <Card className={cn("mx-auto w-full border-none bg-transparent shadow-none", splitBuildLayout ? "max-w-[840px]" : "max-w-[720px]")}>
           <CardContent
             className={cn(
@@ -268,9 +268,32 @@ export default function PortfolioClient({
           >
             {splitBuildLayout ? (
               <>
-                {!isCompactArticlesView && <Header dict={dict} lang={lang} displayName={headerName} headerRole={headerRole} avatarSrc={avatarSrc} topTags={topTags} compact={compactHome} smallName />}
+                {!isCompactArticlesView && (
+                  <Header
+                    dict={dict}
+                    lang={lang}
+                    displayName={headerName}
+                    headerRole={headerRole}
+                    avatarSrc={avatarSrc}
+                    topTags={topTags}
+                    compact={compactHome}
+                    smallName
+                    cropCircularAvatar
+                  />
+                )}
                 <Description dict={dict} lang={lang} topTags={topTags} description={description} activeView={descriptionView} setActiveView={navigateDescriptionView} interactive={compactHome} />
-                {!isCompactArticlesView && <CTAButtons dict={dict} lang={lang} secondaryActionLabel={secondaryActionLabel} secondaryActionTargetId={secondaryActionTargetId} secondaryActionIcon={secondaryActionIcon} directContactHref={directContactHref} onShowArticles={compactHome && !secondaryActionTargetId ? () => navigateDescriptionView("articles") : undefined} />}
+                {!isCompactArticlesView && (
+                  <CTAButtons
+                    dict={dict}
+                    lang={lang}
+                    secondaryActionLabel={secondaryActionLabel}
+                    secondaryActionTargetId={secondaryActionTargetId}
+                    secondaryActionIcon={secondaryActionIcon}
+                    directContactHref={directContactHref}
+                    onShowArticles={compactHome && !secondaryActionTargetId ? () => navigateDescriptionView("articles") : undefined}
+                    showProfileLinks
+                  />
+                )}
                 {showcaseCard ? <BuildShowcaseCard card={showcaseCard} lang={lang} /> : null}
                 {impactCards?.length ? <ImpactHighlights cards={impactCards} lang={lang} /> : null}
                 {!hideTechStack && <CoreTechStack coreStack={activeCoreStack} dict={dict} lang={lang} compactCard={compactTechStackCard} />}
@@ -304,7 +327,6 @@ export default function PortfolioClient({
             )}
             {!splitBuildLayout && testimonialCta ? <TestimonialCtaSection testimonialCta={testimonialCta} lang={lang} /> : null}
             {!splitBuildLayout && showArticleFooter ? <ArticleFooter lang={lang} homeHref={articleFooterHomeHref} /> : null}
-            {compactHome && descriptionView === "summary" && <SiteNavigation lang={lang} compact />}
           </CardContent>
         </Card>
       </div>
@@ -368,6 +390,7 @@ function Header({
   topTags,
   compact = false,
   smallName = false,
+  cropCircularAvatar = false,
 }: {
   dict: Dictionary
   lang: Locale
@@ -377,6 +400,7 @@ function Header({
   topTags?: string[]
   compact?: boolean
   smallName?: boolean
+  cropCircularAvatar?: boolean
 }) {
   return (
     <header
@@ -388,38 +412,18 @@ function Header({
       <div className={cn("flex items-center", !compact && "gap-2.5 sm:gap-3")}>
         <div
           className={cn(
-            "shrink-0 [view-transition-name:none]",
-            !compact && "group [perspective:800px]",
-            compact ? "h-14 w-14 sm:h-[72px] sm:w-[72px]" : "h-[72px] w-[72px]"
+            "shrink-0 overflow-hidden rounded-xl [view-transition-name:none] motion-safe:transition-transform motion-safe:duration-300 motion-safe:ease-out motion-safe:[@media(hover:hover)]:hover:scale-105",
+            compact ? "size-14 sm:size-[72px]" : "size-[72px]",
           )}
         >
-          <div
-            className={cn(
-              "relative h-full w-full rounded-full",
-              !compact && "avatar-flip-card [transform-style:preserve-3d] motion-safe:transition-transform motion-safe:duration-300 motion-safe:group-hover:[transform:rotateY(180deg)]"
-            )}
-          >
-            <Image
-              src={avatarSrc}
-              alt=""
-              width={80}
-              height={80}
-              priority
-              className={cn(
-                "absolute inset-0 h-full w-full rounded-full object-cover",
-                !compact && "[backface-visibility:hidden]"
-              )}
-            />
-            {!compact && (
-              <Image
-                src="/anas-logo.png"
-                alt=""
-                width={80}
-                height={80}
-                className="absolute inset-0 h-full w-full rounded-full object-cover [backface-visibility:hidden] [transform:rotateY(180deg)]"
-              />
-            )}
-          </div>
+          <Image
+            src={avatarSrc}
+            alt=""
+            width={80}
+            height={80}
+            priority
+            className={cn("size-full object-cover", cropCircularAvatar && "scale-[1.32]")}
+          />
         </div>
         {compact && <h1 className="sr-only">{dict.header.name}</h1>}
         {!compact && (
@@ -765,6 +769,16 @@ function InlineCopyButton({ content, label }: { content: string; label: string }
   )
 }
 
+const buildProfileLinks = [
+  {
+    label: "LinkedIn",
+    href: profileUrls.linkedin,
+    icon: <span aria-hidden="true" className="size-3.5 bg-[url('/images/linkedin-in-black.png')] bg-contain bg-center bg-no-repeat dark:bg-[url('/images/linkedin-in-white.png')]" />,
+  },
+  { label: "GitHub", href: profileUrls.github, icon: <SiGithub color="currentColor" aria-hidden="true" /> },
+  { label: "X", href: profileUrls.x, icon: <SiX color="currentColor" aria-hidden="true" /> },
+]
+
 function CTAButtons({
   dict,
   lang,
@@ -773,6 +787,7 @@ function CTAButtons({
   secondaryActionIcon,
   directContactHref,
   onShowArticles,
+  showProfileLinks = false,
 }: {
   dict: Dictionary
   lang: Locale
@@ -781,6 +796,7 @@ function CTAButtons({
   secondaryActionIcon?: "book" | "eye"
   directContactHref?: string
   onShowArticles?: () => void
+  showProfileLinks?: boolean
 }) {
   const [showContacts, setShowContacts] = useState(false)
   const contactLabel = lang === "ar" ? "تواصل معي" : "Say hi"
@@ -842,6 +858,17 @@ function CTAButtons({
             {actionContent}
           </a>
         </Button>
+        {showProfileLinks && (
+          <div className="flex items-center">
+            {buildProfileLinks.map(({ label, href, icon }) => (
+              <Button key={label} asChild variant="ghost" size="icon" className="h-7 w-6 rounded-full text-muted-foreground hover:text-foreground [&_svg]:size-3.5">
+                <a href={href} target="_blank" rel="noopener noreferrer" aria-label={label} title={label}>
+                  {icon}
+                </a>
+              </Button>
+            ))}
+          </div>
+        )}
       </div>
       {hasContactOptions && (
         <div

@@ -1,6 +1,5 @@
 'use client';
 
-import { Moon, Sun } from 'lucide-react';
 import { useCallback, type ButtonHTMLAttributes } from 'react';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
@@ -43,11 +42,6 @@ export const ThemeToggleButton = ({
       onClick?.();
       return;
     }
-
-    document.documentElement.dataset.themeSwitching = 'true';
-    window.setTimeout(() => {
-      delete document.documentElement.dataset.themeSwitching;
-    }, 700);
 
     // Inject animation styles for this specific transition
     const styleId = `theme-transition-${Date.now()}`;
@@ -191,9 +185,8 @@ export const ThemeToggleButton = ({
     onClick?.();
   }, [onClick, variant, start, url, theme]);
 
-  const { ['aria-label']: ariaLabelProp, title, ...rest } = props;
+  const { ['aria-label']: ariaLabelProp, ...rest } = props;
   const computedAriaLabel = ariaLabelProp ?? `Switch to ${theme === 'light' ? 'dark' : 'light'} theme`;
-  const computedTitle = title ?? computedAriaLabel;
 
   return (
     <Button
@@ -206,14 +199,12 @@ export const ThemeToggleButton = ({
         className
       )}
       aria-label={computedAriaLabel}
-      title={computedTitle}
       {...rest}
     >
-      {theme === 'light' ? (
-        <Sun className="h-[1.2rem] w-[1.2rem]" />
-      ) : (
-        <Moon className="h-[1.2rem] w-[1.2rem]" />
-      )}
+      <svg aria-hidden="true" viewBox="0 0 24 24" fill="none">
+        <circle cx="12" cy="12" r="10.25" stroke="currentColor" strokeWidth="2.5" />
+        <path d="M12 1.75a10.25 10.25 0 0 1 0 20.5Z" fill="currentColor" />
+      </svg>
       {showLabel && (
         <span className="text-sm">
           {theme === 'light' ? 'Light' : 'Dark'}

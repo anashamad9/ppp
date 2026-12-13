@@ -43,7 +43,7 @@ export default async function Articles({ params }: { params: Promise<{ lang: str
   const url = personalUrl(lang, "/articles")
 
   return (
-    <main id="main-content" tabIndex={-1} className="mx-auto w-full max-w-[720px] px-4 py-10 focus:outline-none sm:px-8 sm:py-14">
+    <main id="main-content" tabIndex={-1} className="mx-auto w-full max-w-[720px] px-4 pb-10 pt-14 focus:outline-none sm:px-8 sm:py-14">
       <JsonLd data={{
         "@type": "CollectionPage",
         "@id": `${url}#page`,

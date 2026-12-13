@@ -248,7 +248,7 @@ export default function ArticleDetailClient({
 
   return (
     <main id="main-content" tabIndex={-1} className="flex min-h-svh flex-col items-center bg-background focus:outline-none">
-      <div className="w-full px-4 pb-10 pt-8 sm:px-6 sm:py-12 md:px-8">
+      <div className="w-full px-4 pb-10 pt-14 sm:px-6 sm:py-12 md:px-8">
         <Card className="mx-auto w-full max-w-[720px] border-none bg-transparent shadow-none">
           <CardContent className="flex min-w-0 flex-col gap-8 p-0 sm:p-4">
             <div className="flex flex-col gap-4">

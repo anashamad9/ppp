@@ -16,7 +16,7 @@ useTexture.preload("/assets/images/lanyard.svg");
 
 export default function BadgeScene() {
   return (
-    <div className="relative h-full w-full bg-white">
+    <div className="relative h-full w-full">
       <div className="flex h-full w-full ">
         <Canvas
           camera={{ position: [0, 0, 13], fov: 25 }}

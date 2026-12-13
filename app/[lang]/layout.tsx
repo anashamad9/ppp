@@ -1,5 +1,4 @@
 import type React from "react"
-import { ThemeProvider } from "@/components/theme-provider"
 import { TopControls } from "@/components/top-controls"
 import { SkipToContent } from "@/components/skip-to-content"
 import { notFound } from "next/navigation"
@@ -20,16 +19,14 @@ export default async function RootLayout({
   if (!isLocale(lang)) notFound()
 
   return (
-    <ThemeProvider>
-      <div
-        lang={lang}
-        dir={lang === "ar" ? "rtl" : "ltr"}
-        className={lang === "ar" ? "font-arabic" : "font-sans"}
-      >
-        <SkipToContent lang={lang} />
-        {children}
-        <TopControls lang={lang} />
-      </div>
-    </ThemeProvider>
+    <div
+      lang={lang}
+      dir={lang === "ar" ? "rtl" : "ltr"}
+      className={lang === "ar" ? "font-arabic" : "font-sans"}
+    >
+      <SkipToContent lang={lang} />
+      {children}
+      <TopControls lang={lang} />
+    </div>
   )
 }

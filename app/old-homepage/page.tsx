@@ -1,4 +1,5 @@
 import { SkipToContent } from "@/components/skip-to-content"
+import { TopControls } from "@/components/top-controls"
 import { getDictionary } from "@/lib/dictionaries"
 import { pageMetadata } from "@/lib/seo"
 import { SITE_DESCRIPTION_AR, SITE_TITLE_AR, SITE_URL } from "@/lib/site"
@@ -20,6 +21,7 @@ export default async function OldHomepagePage() {
     <div lang={lang} dir="rtl" className="font-arabic">
       <SkipToContent lang={lang} />
       <PortfolioClient dict={dict} lang={lang} />
+      <TopControls lang={lang} />
     </div>
   )
 }
