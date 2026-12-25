@@ -16,9 +16,11 @@ import type { Locale } from "@/i18n-config"
 import type { getDictionary } from "@/lib/dictionaries"
 import { ArticleFooter } from "@/components/article-footer"
 import { ProjectGallery, type ProjectImage } from "./project-gallery"
-import { profileUrls } from "@/lib/site"
+import { profileUrls, SITE_EMAIL } from "@/lib/site"
 import { cn } from "@/lib/utils"
 import { usePortalFontVars } from "@/hooks/use-portal-font-vars"
+import { BuildProgramDetails } from "./build/program-details"
+import programDetailsStyles from "./build/program-details.module.css"
 import {
   ArrowUpRight,
   BadgeCheck,
@@ -35,14 +37,22 @@ import {
   Bot,
   Award,
   Check,
-  Code,
   Copy,
   Globe,
   Link2,
   Eye,
   CalendarDays,
+  BrainCircuit,
+  Coins,
+  Cpu,
+  KeyRound,
+  LockKeyhole,
+  Plug,
+  Server,
+  ShieldCheck,
   Rocket,
   Users,
+  Workflow,
   LoaderCircle,
 } from "lucide-react"
 import { HoverCard, HoverCardContent, HoverCardTrigger } from "@/components/ui/hover-card"
@@ -66,7 +76,6 @@ import {
   SiTypescript,
   SiVercel,
   SiWhatsapp,
-  SiX,
 } from "@icons-pack/react-simple-icons"
 
 const nameTypography = "min-w-0 text-lg font-semibold tracking-tight text-foreground sm:text-2xl"
@@ -81,13 +90,28 @@ type CoreStackCategory = {
     url: string
   }>
 }
-type ShowcaseCard = {
+const showcaseBenefitIcons = {
+  ownership: KeyRound,
+  tokens: Coins,
+  deployment: Server,
+  memory: BrainCircuit,
+  data: ShieldCheck,
+  models: Cpu,
+  tools: Plug,
+  workflows: Workflow,
+  permissions: LockKeyhole,
+}
+
+export type ShowcaseCard = {
   tag: string
+  highlightTag: string
   title: string
   description: string
-  badges: string[]
   imageSrc: string
   imageAlt: string
+  ctaLabel: string
+  benefitsTitle: string
+  benefits: Array<{ title: string; icon: keyof typeof showcaseBenefitIcons }>
 }
 type ProjectItem = {
   tag: string
@@ -281,7 +305,7 @@ export default function PortfolioClient({
                     cropCircularAvatar
                   />
                 )}
-                <Description dict={dict} lang={lang} topTags={topTags} description={description} activeView={descriptionView} setActiveView={navigateDescriptionView} interactive={compactHome} />
+                <Description dict={dict} lang={lang} topTags={topTags} description={description} activeView={descriptionView} setActiveView={navigateDescriptionView} interactive={compactHome} showProfileLinks />
                 {!isCompactArticlesView && (
                   <CTAButtons
                     dict={dict}
@@ -291,7 +315,6 @@ export default function PortfolioClient({
                     secondaryActionIcon={secondaryActionIcon}
                     directContactHref={directContactHref}
                     onShowArticles={compactHome && !secondaryActionTargetId ? () => navigateDescriptionView("articles") : undefined}
-                    showProfileLinks
                   />
                 )}
                 {showcaseCard ? <BuildShowcaseCard card={showcaseCard} lang={lang} /> : null}
@@ -475,6 +498,7 @@ function Description({
   activeView = "summary",
   setActiveView,
   interactive = false,
+  showProfileLinks = false,
 }: {
   dict: Dictionary
   lang?: Locale
@@ -483,6 +507,7 @@ function Description({
   activeView?: DescriptionView
   setActiveView?: (view: DescriptionView) => void
   interactive?: boolean
+  showProfileLinks?: boolean
 }) {
   const companyProfiles = [
     ...dict.experiences,
@@ -653,6 +678,7 @@ function Description({
           </p>
         ))}
       </div>
+      {showProfileLinks && <BuildProfileLinks />}
     </div>
   )
 }
@@ -775,14 +801,32 @@ function InlineCopyButton({ content, label }: { content: string; label: string }
 }
 
 const buildProfileLinks = [
-  {
-    label: "LinkedIn",
-    href: profileUrls.linkedin,
-    icon: <span aria-hidden="true" className="size-3.5 bg-[url('/images/linkedin-in-black.png')] bg-contain bg-center bg-no-repeat dark:bg-[url('/images/linkedin-in-white.png')]" />,
-  },
-  { label: "GitHub", href: profileUrls.github, icon: <SiGithub color="currentColor" aria-hidden="true" /> },
-  { label: "X", href: profileUrls.x, icon: <SiX color="currentColor" aria-hidden="true" /> },
+  { label: "LinkedIn", href: profileUrls.linkedin },
+  { label: "GitHub", href: profileUrls.github },
+  { label: "X", href: profileUrls.x },
 ]
+
+function BuildProfileLinks({ className }: { className?: string }) {
+  return (
+    <div className={cn("flex flex-wrap items-center gap-x-4 gap-y-2", className)}>
+      {buildProfileLinks.map(({ label, href }) => (
+        <a
+          key={label}
+          href={href}
+          target="_blank"
+          rel="noopener noreferrer"
+          dir="ltr"
+          className="inline-flex items-center gap-1 rounded-sm text-sm leading-relaxed text-foreground transition-colors hover:text-muted-foreground"
+        >
+          <span className="underline">{label}</span>
+          <ArrowUpRight className="size-3.5" aria-hidden="true" />
+        </a>
+      ))}
+    </div>
+  )
+}
+
+const meetingHref = "https://cal.com/anashamed/30min?user=anashamed&overlayCalendar=true"
 
 function CTAButtons({
   dict,
@@ -792,7 +836,6 @@ function CTAButtons({
   secondaryActionIcon,
   directContactHref,
   onShowArticles,
-  showProfileLinks = false,
 }: {
   dict: Dictionary
   lang: Locale
@@ -801,7 +844,6 @@ function CTAButtons({
   secondaryActionIcon?: "book" | "eye"
   directContactHref?: string
   onShowArticles?: () => void
-  showProfileLinks?: boolean
 }) {
   const [showContacts, setShowContacts] = useState(false)
   const contactLabel = lang === "ar" ? "تواصل معي" : "Say hi"
@@ -811,7 +853,6 @@ function CTAButtons({
   const whatsappNumber = phoneLink?.href?.replace("tel:", "").replace(/\D/g, "") ?? ""
   const whatsappHref = whatsappNumber ? `https://wa.me/${whatsappNumber}` : "#"
   const hasContactOptions = !directContactHref && Boolean(emailLink || phoneLink)
-  const meetingHref = "https://cal.com/anashamed/30min?user=anashamed&overlayCalendar=true"
   const actionLabel = secondaryActionLabel ?? dict.nav.articles
   const ActionIcon = secondaryActionIcon === "eye" ? Eye : BookOpen
   const actionContent = <>{actionLabel}<ActionIcon className="size-3.5" aria-hidden="true" /></>
@@ -863,17 +904,6 @@ function CTAButtons({
             {actionContent}
           </a>
         </Button>
-        {showProfileLinks && (
-          <div className="flex items-center">
-            {buildProfileLinks.map(({ label, href, icon }) => (
-              <Button key={label} asChild variant="ghost" size="icon" className="h-7 w-6 rounded-full text-muted-foreground hover:text-foreground [&_svg]:size-3.5">
-                <a href={href} target="_blank" rel="noopener noreferrer" aria-label={label} title={label}>
-                  {icon}
-                </a>
-              </Button>
-            ))}
-          </div>
-        )}
       </div>
       {hasContactOptions && (
         <div
@@ -1104,10 +1134,7 @@ function CoreTechStack({
                       href={it.url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className={cn(
-                        "inline-flex h-7 shrink-0 items-center rounded-full bg-background/75 py-0.5 ps-0.5 text-[11px] font-medium leading-none text-foreground transition duration-200 hover:bg-background hover:text-foreground",
-                        isFirstRow ? "gap-1 pe-1" : "gap-1.5 pe-2",
-                      )}
+                      className="inline-flex h-7 shrink-0 items-center gap-1.5 rounded-full bg-background/75 py-0.5 ps-0.5 pe-3 text-[11px] font-medium leading-none text-foreground transition duration-200 hover:bg-background hover:text-foreground"
                       title={it.name}
                       aria-label={it.name}
                     >
@@ -1192,7 +1219,7 @@ function ImpactHighlights({
     >
       <div className="grid grid-cols-1 items-stretch gap-3 sm:grid-cols-3">
         {cards.map((card) => {
-          const hasLongMetric = card.metric.length > 6
+          const hasLongMetric = card.metric.length > 8
 
           return (
             <div
@@ -1225,46 +1252,77 @@ function BuildShowcaseCard({
   card: ShowcaseCard
   lang: Locale
 }) {
+  const [detailsOpen, setDetailsOpen] = useState(false)
+  const readMoreLabel = lang === "ar" ? "اقرأ المزيد" : "Read more"
+  const readLessLabel = lang === "ar" ? "عرض أقل" : "Read less"
+
   return (
     <section>
-      <div className="overflow-hidden rounded-lg bg-muted">
-        <div className="grid grid-cols-1 md:grid-cols-2">
-          <div className="flex min-w-0 flex-col p-5 sm:p-6">
-            <Badge
-              variant="secondary"
-              className="mb-4 w-fit rounded-full border-0 bg-background/80 px-2.5 py-1 text-[11px] font-medium text-foreground shadow-none"
-            >
-              {card.tag}
-            </Badge>
-            <div className="max-w-xl space-y-3">
+      <Collapsible open={detailsOpen} onOpenChange={setDetailsOpen} className="overflow-hidden rounded-lg bg-muted">
+        <div className="grid grid-cols-1 md:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+          <div className="flex min-w-0 flex-col gap-5 p-5 sm:gap-6 sm:p-6">
+            <div className="space-y-3">
+              <div className="flex flex-wrap items-center gap-1.5">
+                <Badge
+                  variant="secondary"
+                  className="rounded-full border-0 bg-background/80 px-2.5 py-1 text-[11px] font-medium text-foreground shadow-none"
+                >
+                  {card.tag}
+                </Badge>
+                <Badge className="rounded-full border-0 bg-[#1063ff] px-2.5 py-1 text-[11px] font-medium text-white shadow-none hover:bg-[#1063ff]">
+                  {card.highlightTag}
+                </Badge>
+              </div>
               <h2 className={cn("text-balance text-lg font-semibold tracking-tight text-foreground sm:text-2xl", lang === "ar" && "font-thmanyah")}>
                 {card.title}
               </h2>
               <p className="text-pretty text-sm leading-relaxed text-foreground">{card.description}</p>
             </div>
-            <div className="flex-1" />
-            <div className="mt-6 flex flex-wrap gap-2">
-              {card.badges.map((badge) => (
-                <span
-                  key={badge}
-                  className="rounded-md bg-background px-2 py-0.5 text-xs text-foreground"
-                >
-                  {badge}
-                </span>
-              ))}
+            <div className="space-y-3 pt-3 sm:pt-4">
+              <h3 className={cn("text-sm font-semibold leading-snug", lang === "ar" && "font-thmanyah")}>
+                {card.benefitsTitle}
+              </h3>
+              <ul className="grid grid-cols-2 gap-x-3 gap-y-3 sm:grid-cols-3">
+                {card.benefits.map((benefit) => {
+                  const Icon = showcaseBenefitIcons[benefit.icon]
+                  return (
+                    <li key={benefit.icon} className="flex min-w-0 items-start gap-1.5 text-xs leading-snug text-foreground">
+                      <Icon className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+                      <span>{benefit.title}</span>
+                    </li>
+                  )
+                })}
+              </ul>
+            </div>
+            <div className="mt-auto flex flex-wrap items-center gap-2.5">
+              <Button asChild className="h-8 gap-1.5 rounded-full px-3 py-1 text-[13px] [&_svg]:size-3.5">
+                <a href={`mailto:${SITE_EMAIL}`}>
+                  <Mail aria-hidden="true" />
+                  {card.ctaLabel}
+                </a>
+              </Button>
+              <CollapsibleTrigger asChild>
+                <Button type="button" variant="outline" className="group h-8 gap-1.5 rounded-full px-3 py-1 text-[13px] [&_svg]:size-3.5">
+                  {detailsOpen ? readLessLabel : readMoreLabel}
+                  <ChevronDown className="motion-safe:transition-transform group-data-[state=open]:rotate-180" aria-hidden="true" />
+                </Button>
+              </CollapsibleTrigger>
             </div>
           </div>
-          <div className="relative aspect-square overflow-hidden border-t border-background/60 md:border-s md:border-t-0">
+          <div className="relative aspect-[16/10] overflow-hidden border-t border-background/60 md:aspect-auto md:min-h-[320px] md:border-s md:border-t-0">
             <Image
               src={card.imageSrc}
               alt={card.imageAlt}
               fill
               className="object-cover object-center"
-              sizes="(min-width: 768px) 35vw, 100vw"
+              sizes="(min-width: 888px) 323px, (min-width: 768px) 40vw, 100vw"
             />
           </div>
         </div>
-      </div>
+        <CollapsibleContent className={programDetailsStyles.content}>
+          <BuildProgramDetails lang={lang} />
+        </CollapsibleContent>
+      </Collapsible>
     </section>
   )
 }
@@ -1327,6 +1385,7 @@ function TestimonialCtaSection({
                 </a>
               </Button>
             </div>
+            <BuildProfileLinks className="justify-center" />
           </div>
         </div>
       </div>

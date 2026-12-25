@@ -1,0 +1,90 @@
+.content {
+  overflow: hidden;
+}
+
+.content[data-state="open"] {
+  animation: expand 420ms cubic-bezier(0.2, 0.75, 0.25, 1);
+}
+
+.content[data-state="closed"] {
+  animation: collapse 320ms cubic-bezier(0.2, 0.75, 0.25, 1);
+}
+
+.globe,
+.phase {
+  --paper: hsl(var(--background));
+  --signal: #1063ff;
+  position: relative;
+  width: 100%;
+}
+
+:global(.dark) .globe,
+:global(.dark) .phase {
+  --signal: #5796ff;
+}
+
+.globe {
+  max-width: 312px;
+  aspect-ratio: 312 / 240;
+}
+
+.earth {
+  position: absolute;
+  inset: 8.3333% 17.9487%;
+  border-radius: 50%;
+  background: radial-gradient(circle at 32% 24%, var(--paper) 18%, hsl(var(--muted)) 75%, hsl(var(--foreground) / 0.18));
+  box-shadow: inset 0 0 0 1px hsl(var(--foreground) / 0.22), 0 10px 20px -10px rgb(0 0 0 / 0.16);
+}
+
+.earth::after {
+  position: absolute;
+  inset: 0;
+  background: currentColor;
+  opacity: 0.76;
+  mask: url("/images/brain-earth.svg") center / contain no-repeat;
+  content: "";
+}
+
+.phase {
+  max-width: 168px;
+  justify-self: center;
+  align-self: center;
+  stroke-width: 1.9;
+}
+
+@media (min-width: 768px) {
+  .phase {
+    height: 92px;
+    stroke-width: 1.35;
+  }
+}
+
+@keyframes expand {
+  from {
+    height: 0;
+    opacity: 0.5;
+  }
+
+  to {
+    height: var(--radix-collapsible-content-height);
+    opacity: 1;
+  }
+}
+
+@keyframes collapse {
+  from {
+    height: var(--radix-collapsible-content-height);
+    opacity: 1;
+  }
+
+  to {
+    height: 0;
+    opacity: 0.5;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .content[data-state] {
+    animation: none;
+  }
+}

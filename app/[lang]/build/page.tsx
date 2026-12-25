@@ -8,7 +8,7 @@ import { getDictionary } from "@/lib/dictionaries"
 import { pageMetadata, personId, personSchema, websiteSchema } from "@/lib/seo"
 import { BUILD_PERSON_NAME_AR, BUILD_SITE_URL, BUILD_URLS, PERSON_NAME_AR, PERSON_NAME_EN, SITE_EMAIL } from "@/lib/site"
 import NameIntro from "../name-intro"
-import PortfolioClient from "../portfolio-client"
+import PortfolioClient, { type ShowcaseCard } from "../portfolio-client"
 
 const buildCopy = {
   en: {
@@ -99,23 +99,49 @@ export default async function BuildPage({ params }: { params: Promise<{ lang: st
       ],
     },
   ]
-  const showcaseCard =
+  const showcaseCard: ShowcaseCard =
     lang === "ar"
       ? {
-          tag: "تصميم وتطوير المنتجات",
-          title: "منتجات رقمية يسهل استخدامها وتطويرها",
-          description: "من عمّان، الأردن، أصمّم وأطوّر مواقع وتطبيقات ويب ومساعدي ذكاء اصطناعي للشركات وروّاد الأعمال. وأستخدم التعلّم الآلي والأتمتة حين يختصران خطوات العمل.",
-          badges: ["استراتيجية المنتج", "تصميم تجربة المستخدم", "التطوير", "الإطلاق"],
+          tag: "برنامج لمدة 60 يوماً",
+          highlightTag: "جديد",
+          title: "أدِر شركتك أو منتجك بعقل ذكاء اصطناعي خاص بك",
+          description: "غالباً فريقك يستخدم الذكاء الاصطناعي كل يوم. برأيي، فهمه لطبيعة شغلك أهم من جودة النموذج نفسه. خلال 60 يوماً، نشتغل مع بعض على بناء عقل ذكاء اصطناعي خاص بك، يتعلّم طريقة عمل فريقك ويرتبط بالأدوات اللي تستخدمها كل يوم.",
           imageSrc: "/first-card/5th image.webp",
           imageAlt: "شاشة تعرض موقعًا إلى جانب محرّر الشفرة البرمجية",
+          ctaLabel: "راسلني",
+          benefitsTitle: "مزايا امتلاك عقل ذكاء اصطناعي خاص بك",
+          benefits: [
+            { title: "ذكاء اصطناعي تملكه", icon: "ownership" },
+            { title: "استهلاك أقل للتوكنز", icon: "tokens" },
+            { title: "تشغيل محلي أو سحابي", icon: "deployment" },
+            { title: "ذاكرة مستمرة لأعمالك", icon: "memory" },
+            { title: "التحكّم ببياناتك", icon: "data" },
+            { title: "اختيار نماذجك", icon: "models" },
+            { title: "ربط أدواتك", icon: "tools" },
+            { title: "سير عمل قابل لإعادة الاستخدام", icon: "workflows" },
+            { title: "التحكّم بصلاحيات الوكلاء", icon: "permissions" },
+          ],
         }
       : {
-          tag: "Product design and development",
-          title: "Digital products that are easy to use and build on",
-          description: "From Amman, Jordan, I design and build websites, web apps, and AI assistants for startups and businesses. I use machine learning and automation where they reduce manual work.",
-          badges: ["Product Strategy", "UX Design", "Development", "Launch"],
+          tag: "60-day program",
+          highlightTag: "New",
+          title: "Run your business or product on your own AI Brain",
+          description: "Your team probably uses AI every day. How well it understands your business and works with your tools matters more than how good the model is. Over 60 days, I’ll work with you to build your own AI Brain around the way your team works.",
           imageSrc: "/first-card/5th image.webp",
           imageAlt: "Monitor displaying a website beside a code editor",
+          ctaLabel: "Email me",
+          benefitsTitle: "The power of owning your AI Brain",
+          benefits: [
+            { title: "Own your AI", icon: "ownership" },
+            { title: "Fewer AI tokens", icon: "tokens" },
+            { title: "Local or cloud AI", icon: "deployment" },
+            { title: "Persistent memory", icon: "memory" },
+            { title: "Control your data", icon: "data" },
+            { title: "Choose your models", icon: "models" },
+            { title: "Connect your tools", icon: "tools" },
+            { title: "Reusable workflows", icon: "workflows" },
+            { title: "Set agent permissions", icon: "permissions" },
+          ],
         }
   const description =
     lang === "ar"
@@ -135,42 +161,42 @@ export default async function BuildPage({ params }: { params: Promise<{ lang: st
     lang === "ar"
       ? [
           {
-            metric: "+20",
-            label: "منتجات رقمية",
-            title: "تصميم وتطوير منتجات متكاملة",
-            description: "صممت وطورت منتجات متكاملة تشمل التجربة، والواجهة، والبنية التقنية التي تعمل خلفها.",
+            metric: "+30",
+            label: "عملاء",
+            title: "عميل عملت معه",
+            description: "عملت مع أكثر من 30 عميلاً.",
           },
           {
-            metric: "80%",
-            label: "استجابة ذاتية",
-            title: "مساعدون يجيبون دون تدخل بشري",
-            description: "مساعدون يعتمدون على النماذج اللغوية وبيانات المنتج لتقديم إجابات دقيقة دون تدخل بشري.",
+            metric: "35%",
+            label: "زيادة المبيعات",
+            title: "متوسط زيادة المبيعات لدى العملاء الذين يبيعون منتجات",
+            description: "ارتفعت مبيعات العملاء الذين يبيعون منتجات بمتوسط 35%.",
           },
           {
-            metric: "95%",
-            label: "أتمتة",
-            title: "أتمتة وفّرت أكثر من أربع ساعات يومياً",
-            description: "تحويل عملية تشغيلية متكررة إلى نظام مؤتمت وفّر أكثر من أربع ساعات يومياً لأحد العملاء.",
+            metric: "6 ساعات",
+            label: "توفير الوقت",
+            title: "متوسط التوفير اليومي لكل عميل بأتمتة الذكاء الاصطناعي",
+            description: "توفر الأتمتة بالذكاء الاصطناعي 6 ساعات يومياً في المتوسط لكل عميل.",
           },
         ]
       : [
           {
-            metric: "+20",
-            label: "digital products",
-            title: "Designed and developed complete products",
-            description: "Designed and developed complete products covering the experience, the interface, and the technical structure behind them.",
+            metric: "+30",
+            label: "clients",
+            title: "Clients I’ve worked with",
+            description: "I’ve worked with more than 30 clients.",
           },
           {
-            metric: "80%",
-            label: "self-service response",
-            title: "Assistants that answer without human intervention",
-            description: "Assistants powered by language models and product data to provide accurate answers without human intervention.",
+            metric: "35%",
+            label: "sales growth",
+            title: "Average sales increase for clients who sell products",
+            description: "Clients selling products saw an average 35% increase in sales.",
           },
           {
-            metric: "95%",
-            label: "automation",
-            title: "Automation that saved more than four hours a day",
-            description: "Turned a repetitive operational process into an automated system that saved one client more than four hours every day.",
+            metric: "6 hours",
+            label: "time saved",
+            title: "Average daily time saved per client with AI automation",
+            description: "AI automation saves an average of six hours per client each day.",
           },
         ]
   const galleryImages = gallery.map((shot) => {
