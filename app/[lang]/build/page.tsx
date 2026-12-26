@@ -106,8 +106,8 @@ export default async function BuildPage({ params }: { params: Promise<{ lang: st
           highlightTag: "جديد",
           title: "أدِر شركتك أو منتجك بعقل ذكاء اصطناعي خاص بك",
           description: "غالباً فريقك يستخدم الذكاء الاصطناعي كل يوم. برأيي، فهمه لطبيعة شغلك أهم من جودة النموذج نفسه. خلال 60 يوماً، نشتغل مع بعض على بناء عقل ذكاء اصطناعي خاص بك، يتعلّم طريقة عمل فريقك ويرتبط بالأدوات اللي تستخدمها كل يوم.",
-          imageSrc: "/first-card/5th image.webp",
-          imageAlt: "شاشة تعرض موقعًا إلى جانب محرّر الشفرة البرمجية",
+          imageSrc: "/first-card/office-img-0156.webp",
+          imageAlt: "مكتب أنس مع شاشة وحاسوب ماك ميني بجوار النافذة",
           ctaLabel: "راسلني",
           benefitsTitle: "مزايا امتلاك عقل ذكاء اصطناعي خاص بك",
           benefits: [
@@ -127,8 +127,8 @@ export default async function BuildPage({ params }: { params: Promise<{ lang: st
           highlightTag: "New",
           title: "Run your business or product on your own AI Brain",
           description: "Your team probably uses AI every day. How well it understands your business and works with your tools matters more than how good the model is. Over 60 days, I’ll work with you to build your own AI Brain around the way your team works.",
-          imageSrc: "/first-card/5th image.webp",
-          imageAlt: "Monitor displaying a website beside a code editor",
+          imageSrc: "/first-card/office-img-0156.webp",
+          imageAlt: "Anas’s office desk with a monitor and Mac mini beside the window",
           ctaLabel: "Email me",
           benefitsTitle: "The power of owning your AI Brain",
           benefits: [
