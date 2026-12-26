@@ -1,4 +1,5 @@
 [
+  {"id": "portfolio-deer-site-arabic-homepage","project": "deer-site","label": {"en": "Arabic homepage","ar": "الصفحة الرئيسية بالعربية"}},
   {"id": "portfolio-dental-monthly-activity","project": "dental","label": {"en": "Monthly activity","ar": "النشاط الشهري"}},
   {"id": "portfolio-atmet-particle-study","project": "atmet","label": {"en": "Brand visual","ar": "الهوية البصرية"}},
   {"id": "portfolio-digizag-platform-partner-dashboard","project": "digizag-platform","label": {"en": "Partner dashboard","ar": "لوحة الشركاء"}},
@@ -21,7 +22,6 @@
   {"id": "portfolio-onqoud-app-campaign-performance","project": "onqoud-app","label": {"en": "Campaign performance","ar": "أداء الحملات"}},
   {"id": "portfolio-digizag-platform-offer-marketplace","project": "digizag-platform","label": {"en": "Offer marketplace","ar": "سوق العروض"}},
   {"id": "portfolio-anas-portfolio-engineer-profile","project": "anas-portfolio","label": {"en": "Engineer profile","ar": "الملف الشخصي للمهندس"}},
-  {"id": "portfolio-deer-site-arabic-homepage","project": "deer-site","label": {"en": "Arabic homepage","ar": "الصفحة الرئيسية بالعربية"}},
   {"id": "portfolio-deer-mobile-morning-brief","project": "deer-mobile","label": {"en": "Morning brief","ar": "الموجز الصباحي"}},
   {"id": "portfolio-mehna-arabic-introduction","project": "mehna","label": {"en": "Mobile homepage","ar": "صفحة الجوال الرئيسية"}},
   {"id": "portfolio-deer-desktop-home","project": "deer","label": {"en": "Desktop home","ar": "الصفحة الرئيسية لسطح المكتب"}},
